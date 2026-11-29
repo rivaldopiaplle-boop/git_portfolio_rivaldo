@@ -2,6 +2,7 @@ import type { Projet } from "../types";
 import chemin from "./chemin.webp";
 import impossible from "./impossible.webp";
 import mesure from "./mesure.webp";
+import recherche from "./recherche.webp";
 
 const fiche: Projet = {
   slug: "niveaux-procedures",
@@ -10,7 +11,7 @@ const fiche: Projet = {
   accroche:
     "Engendrer un niveau de jeu de plateforme, prouver qu'il se termine, et y jouer tout de suite.",
   resume:
-    "Le quatrième atelier de RivArche, tiré du travail pratique de génération procédurale. Les deux voies du sujet sont là, côte à côte : une approche constructive qui pose ses éléments selon des règles, et un effondrement de fonction d'onde dont les contraintes d'adjacence viennent de la physique du saut. Mais le vrai sujet est ailleurs : un niveau engendré n'est pas forcément finissable, et c'est ce qu'il faut prouver.",
+    "Le quatrième atelier de RivArche, tiré du travail pratique de génération procédurale. Les deux voies du sujet sont là, côte à côte : une approche constructive qui pose ses éléments selon des règles, et un effondrement de fonction d'onde dont les contraintes d'adjacence viennent de la physique du saut. Mais le vrai sujet est ailleurs. D'abord parce qu'un niveau engendré n'est pas forcément finissable, et que c'est ce qu'il faut prouver. Ensuite parce que régler un générateur n'a pas de formule : la seule façon de noter un réglage est de l'essayer, et c'est une recherche qui s'en charge.",
   categorie: "ia-donnees",
   statut: "en-ligne",
   annee: "2026",
@@ -31,6 +32,13 @@ const fiche: Projet = {
       format: "ecran",
     },
     {
+      src: recherche,
+      alt: "La recherche de réglages, et ce qu'elle a essayé",
+      legende:
+        "Quarante et une évaluations, chacune une simulation du jeu sur trente tirages. Partie de 96 pour cent de jouables et 0,59 de variété, elle rend 89 pour cent et 0,68 : elle descend jusqu'au seuil exigé pour acheter de la variété. Le tableau montre ce qu'elle a changé, réglage par réglage, avant qu'on l'adopte",
+      format: "ecran",
+    },
+    {
       src: chemin,
       alt: "Le chemin trouvé par le solveur",
       legende:
@@ -47,9 +55,9 @@ const fiche: Projet = {
   ],
   chiffres: [
     { valeur: 100, suffixe: " %", libelle: "de niveaux jouables, approche constructive, sur 100 tirages" },
-    { valeur: 98, suffixe: " %", libelle: "par contraintes : plus varié, et plus souvent faux" },
-    { valeur: 94, suffixe: " %", libelle: "à difficulté maximale et en 96 de large : six tirages sur cent sont infranchissables" },
-    { valeur: 5, libelle: "nombres suffisent à décrire la physique, partagée par le jeu et le solveur" },
+    { valeur: 96, suffixe: " %", libelle: "par contraintes : plus varié, et plus souvent faux" },
+    { valeur: 44, suffixe: " %", libelle: "ce qu'il reste de jouable quand on baisse le saut de 4 cases à 2" },
+    { valeur: 41, libelle: "réglages évalués par simulation, à chaque recherche automatique" },
     { valeur: 0, libelle: "image téléchargée : le décor est dessiné au trait" },
   ],
   probleme:
@@ -65,6 +73,39 @@ const fiche: Projet = {
         "La **variété** est l'entropie des profils de colonnes, rapportée à l'entropie maximale : un niveau d'un seul profil vaut zéro, un niveau qui les utilise tous également vaut un",
         "Mesuré sur cent tirages : l'approche par règles donne **100 pour cent de jouables pour une variété de 0,44**, celle par contraintes **98 pour cent pour 0,59**",
         "Le banc d'essais les place sur deux axes, et le choix d'un réglage se défend alors au lieu de se décréter",
+      ],
+    },
+    {
+      titre: "La hauteur du saut, et ce qu'elle casse",
+      texte:
+        "Elle était une constante du fichier. Elle est devenue un réglage, et trois choses la lisent en même temps.",
+      points: [
+        "**Le jeu** : le personnage monte de tant de cases par saut",
+        "**Le solveur** : il explore les états atteignables avec cette même physique, donc sa preuve suit",
+        "**Le générateur par contraintes** : deux colonnes dont les sols diffèrent de plus que le saut ne peuvent pas se suivre. Les règles d'adjacence changent avec le saut",
+        "Mesure du passage de quatre cases à deux, méthode par contraintes : **96 pour cent de jouables et 0,59 de variété deviennent 44 pour cent et 0,51**. Un seul nombre, et le générateur ne tient plus",
+      ],
+    },
+    {
+      titre: "Chercher les réglages, et c'est là qu'est l'IA",
+      texte:
+        "Engendrer un niveau au hasard n'est pas de l'intelligence, et prouver qu'il se termine est un parcours en largeur. Ce qui en est, c'est de régler le générateur quand aucune formule ne dit ce qui est bon.",
+      points: [
+        "La seule façon de noter un réglage est de **l'essayer** : engendrer des niveaux et les faire juger par le solveur. La fonction d'évaluation est une simulation, pas une formule",
+        "Donc pas de dérivée, donc pas de descente de gradient. Et quatre réglages à dix valeurs feraient dix mille évaluations, donc pas d'exhaustif",
+        "Reste une **recherche à voisinage qui se resserre**, ce que la littérature du jeu appelle la génération procédurale par recherche : quarante et une évaluations, et l'amplitude des mutations décroît à mesure",
+        "Elle maximise la variété et **pénalise** le manque de jouabilité sous le seuil exigé. Faire la moyenne des deux aurait laissé gagner un générateur injouable mais spectaculaire",
+        "Elle trie sur trente tirages et **republie sur cent** : 90 pour cent sur trente deviennent 89 sur cent, donc sous le seuil demandé. L'écart est affiché, parce que c'est le prix de la vitesse",
+      ],
+    },
+    {
+      titre: "Un seul curseur en cachait quatre",
+      texte:
+        "Il s'appelait difficulté et multipliait en secret la densité des piques, le penchant pour les trous, le poids des plateformes et la longueur des paliers.",
+      points: [
+        "On ne pouvait ni savoir ce qui bougeait, ni laisser une recherche explorer quoi que ce soit",
+        "Les quatre nombres sont maintenant quatre curseurs, et ce sont **exactement** ceux que la recherche déplace",
+        "Le visiteur voit donc ligne par ligne ce qu'elle a changé avant de l'adopter, et il repart avec le réglage trouvé",
       ],
     },
     {
