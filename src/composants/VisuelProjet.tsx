@@ -22,14 +22,18 @@ export function VisuelProjet({ projet, className }: Props) {
 }
 
 /**
- * Une image dans un cadre 16/10. Une capture d'écran remplit le cadre ; un
- * écran de téléphone, une photo ou un schéma y est posé entier, jamais étiré.
+ * Une image dans un cadre 16/10, et rien n'y est jamais coupé.
+ *
+ * Les captures remplissaient le cadre, donc une capture plus haute que 16/10
+ * perdait son bas : c'est-à-dire, sur les ateliers d'IA, la bande de mesures
+ * et le banc d'essais, qui sont justement ce que la capture devait montrer.
+ * Une capture d'écran est une preuve : la rogner la vide de son contenu.
  */
 export function ImageCadree({ media, couleur, className, grand = false }: { media: Media; couleur: string; className?: string; grand?: boolean }) {
   if (media.format === "ecran" || !media.format) {
     return (
       <div className={cx("relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-ligne bg-surface-3", className)}>
-        <img src={media.src} alt={media.alt} loading="lazy" className="h-full w-full object-cover object-top" />
+        <img src={media.src} alt={media.alt} loading="lazy" className="h-full w-full object-contain" />
       </div>
     );
   }

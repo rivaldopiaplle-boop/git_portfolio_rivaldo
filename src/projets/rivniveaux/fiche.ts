@@ -7,7 +7,7 @@ import recherche from "./recherche.webp";
 const fiche: Projet = {
   slug: "niveaux-procedures",
   ordre: 29,
-  titre: "Les niveaux",
+  titre: "RivCastor",
   accroche:
     "Engendrer un niveau de jeu de plateforme, prouver qu'il se termine, et y jouer tout de suite.",
   resume:
