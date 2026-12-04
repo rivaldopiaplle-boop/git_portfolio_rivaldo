@@ -9,9 +9,9 @@ import reseau from "./reseau.webp";
 const fiche: Projet = {
   slug: "handidanse",
   ordre: 33,
-  titre: "Assistance au mouvement dansé",
+  titre: "RivCygne",
   accroche:
-    "Une personne en fauteuil danse des bras : un avatar danse sur scène avec tout le corps, et ce sont ses bras à elle qui commandent les jambes.",
+    "Une personne en fauteuil danse des bras : un avatar danse sur scène avec tout le corps, et ce sont ses bras à elle qui commandent les jambes. Le cygne glisse sans effort apparent, et ce sont ses pattes, sous l'eau, qui travaillent.",
   resume:
     "Projet d'étude et de recherche à l'ENIB. Sur scène, un avatar montre une personne qui danse, captée en direct. Quand cette personne est en fauteuil, ou qu'un bras ne monte pas, le geste réel ne suffit plus à remplir la scène : un réseau complète le mouvement, avec audace et fluidité, pendant que la personne garde la conduite. Le cas qui compte le plus est celui d'une personne assise dont l'avatar est mis debout : ses jambes doivent faire de vrais pas qui vont avec ses mains, sans bouger pour bouger, sans glisser, buste droit. Le travail a surtout consisté à trouver et à fermer les fuites par lesquelles le réseau trichait.",
   categorie: "ia-donnees",
