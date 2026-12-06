@@ -15,11 +15,11 @@ const fiche: Projet = {
   resume:
     "Projet d'étude et de recherche à l'ENIB. Sur scène, un avatar montre une personne qui danse, captée en direct. Quand cette personne est en fauteuil, ou qu'un bras ne monte pas, le geste réel ne suffit plus à remplir la scène : un réseau complète le mouvement, avec audace et fluidité, pendant que la personne garde la conduite. Le cas qui compte le plus est celui d'une personne assise dont l'avatar est mis debout : ses jambes doivent faire de vrais pas qui vont avec ses mains, sans bouger pour bouger, sans glisser, buste droit. Le travail a surtout consisté à trouver et à fermer les fuites par lesquelles le réseau trichait.",
   categorie: "ia-donnees",
-  statut: "en-cours",
+  statut: "en-ligne",
   annee: "2026",
   cadre: "ENIB · projet d'étude et de recherche, assistance au mouvement dansé",
   couleur: "#7f4ac4",
-  stack: ["python", "pytorch", "godot", "numpy"],
+  stack: ["python", "pytorch", "godot", "numpy", "onnx", "typescript", "react", "vercel"],
   couverture: {
     src: assistance,
     alt: "L'avatar assisté, et le fantôme orange du mouvement réel",
@@ -74,6 +74,7 @@ const fiche: Projet = {
     { valeur: 1.6, suffixe: " cm", libelle: "de glissement du pied, contre 4,2 au départ : le défaut le plus visible à l'oeil" },
     { valeur: 9, libelle: "leçons écrites, chacune payée par un entraînement complet" },
     { valeur: 2.1, suffixe: " h", libelle: "de danses AIST++ utilisées pour le répertoire de pas" },
+    { valeur: 7.4, suffixe: " Mo", libelle: "le réseau entier, exporté en ONNX et vérifié image par image contre PyTorch" },
   ],
   probleme:
     "Une personne en fauteuil qui danse des bras ne peut pas remplir une scène. Mais un avatar à qui l'on donne des jambes au hasard ne danse pas non plus : il bouge pour bouger. Il fallait que les jambes de l'avatar soient commandées par les mains de la personne, et que cela se mesure au lieu de se juger à l'oeil.",
@@ -120,6 +121,18 @@ const fiche: Projet = {
         "Le dépôt est **privé** : il contient les captures de l'équipe, donc des mouvements de personnes réelles",
       ],
     },
+    {
+      titre: "Le mettre en ligne, sans le trahir",
+      texte:
+        "La démonstration est une application Godot pilotée par un moteur Python en UDP. Godot exporte un binaire, pas une page, et PyTorch pèse des centaines de mégaoctets : rien de cet assemblage ne se dépose sur une adresse. Ce qui compte, si.",
+      points: [
+        "**Le réseau tourne dans le navigateur**, image par image, et ce n'est pas une vidéo. Exporté en ONNX, il est vérifié contre PyTorch sur la même séquence, image par image comme la page le fera : 1e-6 d'écart. Un second contrôle vérifie que l'état caché agit, parce qu'un graphe qui perdrait la mémoire du GRU passerait le premier par accident",
+        "**Trois sources** : les captures du projet, la caméra du visiteur, et une limitation appliquée en direct sur son propre geste. Rien ne quitte sa machine, et la page n'a aucun serveur à qui parler",
+        "**Une étape manquait, et elle ne plantait pas.** Une personne en fauteuil s'appuie sur son dossier : son buste penche de trente degrés en permanence, et l'avatar debout dansait couché. Le moteur retire cet appui avant le réseau. De 30,5 degrés de médiane à 11,2, soit celle d'un danseur debout",
+        "**La caméra est la seule partie qu'aucune sonde ne peut voir** : on ne met pas un danseur devant un navigateur sans écran. Tout ce qui peut y être faux sans rien casser, un axe échangé, un lacet qui fait un tour sur lui-même, vit donc à part et se compare au moteur sur deux cas : 3,6e-6 d'écart, et la posture lue est la bonne des deux côtés",
+        "**Un avatar de même posture que la personne ne doit rien changer.** La page l'affiche en permanence : zéro centimètre d'écart, et on le vérifie à l'oeil en montant l'assistance à cent",
+      ],
+    },
   ],
   lecons: [
     {
@@ -137,6 +150,16 @@ const fiche: Projet = {
       texte:
         "En production, le geste capté d'une personne n'est jamais modifié : le profil sert seulement à dire au réseau dans quel cas il se trouve. Transformer la donnée d'entrée aurait rendu impossible de distinguer ce que la personne a fait de ce que la machine a ajouté.",
     },
+    {
+      titre: "Un réseau mis en ligne traîne tout ce qui l'entoure",
+      texte:
+        "Exporter le réseau a pris une heure et il était juste du premier coup. Ce qui a résisté, c'est tout ce que le moteur faisait autour sans que ce soit écrit nulle part : retirer l'appui sur le dossier, suivre le lacet par le plus court chemin, tenir une taille qui ne dérive pas. Rien de cela ne plante. L'avatar danse simplement de travers, et il faut mesurer pour voir laquelle des trois manque.",
+    },
+    {
+      titre: "Une partie qu'aucune sonde ne voit se sépare de son appareil",
+      texte:
+        "On ne met pas un danseur devant un navigateur sans écran, donc la caméra ne se vérifie pas de bout en bout. Le calcul a donc été sorti de l'appareil : seul, il reçoit les mêmes poses que le moteur d'origine et se compare à lui, articulation par articulation. Ce qui reste dans la partie non vérifiable tient alors en quinze lignes qui ne font qu'ouvrir un flux.",
+    },
   ],
   depots: [
     {
@@ -144,6 +167,21 @@ const fiche: Projet = {
       url: null,
       visibilite: "prive",
       detail: "Bifurcation d'un dépôt public. Privé parce qu'il contient les captures de l'équipe",
+    },
+    {
+      libelle: "RivCygne, la page en ligne",
+      url: null,
+      visibilite: "prive",
+      detail:
+        "L'export du réseau en ONNX, la préparation des extraits et la page. Le code du réseau n'y est pas recopié : il est lu dans le dépôt du projet, qui reste le seul endroit où il vit",
+    },
+  ],
+  demos: [
+    {
+      libelle: "Ouvrir RivCygne",
+      url: "https://rivcygne.vercel.app",
+      detail:
+        "le réseau tourne dans le navigateur, sur les captures du projet ou sur votre propre caméra",
     },
   ],
 };
