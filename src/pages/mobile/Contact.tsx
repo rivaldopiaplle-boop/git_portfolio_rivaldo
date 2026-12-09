@@ -1,10 +1,11 @@
 import { Copy, FileText, Mail, Monitor, Send, Share2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useLocation } from "react-router";
 import { IconeTechno } from "../../composants/IconeTechno";
 import { PROFIL } from "../../contenu/profil";
 import { cx } from "../../outils";
 import { copier, useMobile } from "./contexte";
-import { CLASSE_PRINCIPAL, Liste, Rangee } from "./systeme";
+import { BoutonRond, CLASSE_PRINCIPAL, EnTete, Groupe, Liste, Rangee, Surtitre } from "./systeme";
 
 /** Le carré bleu de LinkedIn, dessiné : la marque n'a pas de symbole libre. */
 export const SymboleLinkedin = () => <span className="grid size-4 place-items-center rounded-[3px] bg-[#0a66c2] text-[9px] font-bold text-white">in</span>;
@@ -13,23 +14,47 @@ export const SymboleLinkedin = () => <span className="grid size-4 place-items-ce
 export const SymboleGithub = () => <IconeTechno techno="github" monochrome taille={22} />;
 
 /**
- * Les moyens de me joindre, dans l'ordre où un recruteur les cherche : écrire
- * d'abord, puis les adresses (chacune avec son bouton de copie), les profils,
- * le CV.
+ * Me joindre, un écran du premier niveau, au milieu de la barre d'onglets : les
+ * moyens directs d'abord, dans l'ordre où un recruteur les cherche (les adresses,
+ * chacune avec son bouton de copie, les profils, le CV), puis le message, écrit
+ * sur place. Rien ne monte du bas : on lit et on écrit dans la page.
  */
-export function MoyensDeContact({ ecrire }: { ecrire: () => void }) {
+export function ContactMobile() {
   const { partager } = useMobile();
+  const location = useLocation();
+  // Venu du geste Écrire : on descend au formulaire, après la remise en haut de l'écran.
+  useEffect(() => {
+    if (location.hash !== "#message") return;
+    const id = window.setTimeout(() => document.getElementById("message")?.scrollIntoView({ block: "start" }), 120);
+    return () => window.clearTimeout(id);
+  }, [location.hash, location.key]);
+
   return (
-    <Liste sonde="moyens-de-contact">
-      <Rangee icone={<Send className="size-4" />} teinte="#0c9467" titre="Écrire un message" sous="Objet, nom, message : il part de votre messagerie" cible={{ onClick: ecrire }} sonde="ecrire" />
-      <LigneAdresse adresse={PROFIL.email} sous="Adresse ENIB" />
-      <LigneAdresse adresse={PROFIL.emailSecondaire} sous="Adresse personnelle, durable" />
-      {PROFIL.linkedin && <Rangee icone={<SymboleLinkedin />} titre="LinkedIn" sous="Profil et publications" cible={{ href: PROFIL.linkedin, externe: true }} />}
-      <Rangee icone={<IconeTechno techno="github" monochrome taille={16} />} titre="GitHub" sous="Les dépôts des projets" cible={{ href: PROFIL.github, externe: true }} />
-      <Rangee icone={<FileText className="size-4" />} titre="CV en PDF" sous="Une page, à imprimer ou à transférer" cible={{ href: PROFIL.cv, telecharger: true }} />
-      <Rangee icone={<Share2 className="size-4" />} titre="Partager ce portfolio" sous="À un collègue, en un geste" cible={{ onClick: partager }} />
-      <Rangee icone={<Monitor className="size-4" />} titre="Version ordinateur" sous="La même chose sur grand écran" cible={{ vers: "/" }} />
-    </Liste>
+    <>
+      <EnTete titre="Me joindre" sous={PROFIL.recherche} actions={<BoutonRond titre="Partager" icone={Share2} onClick={partager} />} />
+      <main className="flex-1 space-y-5 px-4 pb-4 pt-1" data-sonde="contact">
+        <Groupe titre="Directement" sonde="moyens-de-contact">
+          <LigneAdresse adresse={PROFIL.email} sous="Adresse ENIB" />
+          <LigneAdresse adresse={PROFIL.emailSecondaire} sous="Adresse personnelle, durable" />
+          {PROFIL.linkedin && <Rangee icone={<SymboleLinkedin />} titre="LinkedIn" sous="Profil et publications" cible={{ href: PROFIL.linkedin, externe: true }} />}
+          <Rangee icone={<IconeTechno techno="github" monochrome taille={16} />} titre="GitHub" sous="Les dépôts des projets" cible={{ href: PROFIL.github, externe: true }} />
+          <Rangee icone={<FileText className="size-4" />} titre="CV en PDF" sous="Une page, à imprimer ou à transférer" cible={{ href: PROFIL.cv, telecharger: true }} />
+        </Groupe>
+
+        <section id="message" className="scroll-mt-20">
+          <div className="mb-2 px-1">
+            <Surtitre>Écrire un message</Surtitre>
+          </div>
+          <div className="carte rounded-2xl p-4">
+            <FormulaireMessage />
+          </div>
+        </section>
+
+        <Liste>
+          <Rangee icone={<Monitor className="size-4" />} titre="Version ordinateur" sous="La même chose sur grand écran" cible={{ vers: "/" }} />
+        </Liste>
+      </main>
+    </>
   );
 }
 
@@ -67,7 +92,8 @@ const OBJETS = ["Stage de fin d'études", "Alternance", "CDI", "Démonstration d
  * formulaire prépare le courriel et l'ouvre dans la messagerie du visiteur. On le
  * dit, plutôt que de faire croire à un envoi.
  */
-export function FormulaireMessage({ apres }: { apres: () => void }) {
+export function FormulaireMessage() {
+  const { annoncer } = useMobile();
   const [objet, setObjet] = useState<(typeof OBJETS)[number]>(OBJETS[0]);
   const [nom, setNom] = useState("");
   const [entreprise, setEntreprise] = useState("");
@@ -78,7 +104,7 @@ export function FormulaireMessage({ apres }: { apres: () => void }) {
     const sujet = `${objet}${entreprise ? ` - ${entreprise}` : ""}`;
     const corps = `${message}\n\n${nom}${entreprise ? `\n${entreprise}` : ""}`;
     window.location.href = `mailto:${PROFIL.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
-    apres();
+    annoncer("Message ouvert dans votre messagerie");
   };
 
   return (

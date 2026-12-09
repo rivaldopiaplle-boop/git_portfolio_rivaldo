@@ -42,21 +42,23 @@ src/
 ## Version téléphone
 
 `/mobile` est une application à part, pensée pour le pouce, et non la version ordinateur rétrécie.
-Elle reprend les codes de l'application mobile de Banque App, et porte toutes les fonctions de la
-version ordinateur :
+Elle porte toutes les fonctions de la version ordinateur :
 
-- quatre onglets en bas (Accueil, Projets, Parcours, Profil) et, au centre, Me joindre, qui fait monter
-  une feuille avec un second cran pour écrire un message ;
-- Projets : les familles en tuiles, la recherche, puis statut et technologie derrière un bouton rond ;
-- une fiche par projet sur `/mobile/projets/<slug>` : chaque onglet de la fiche ordinateur (film, images,
-  chaîne, code et extraits, feuille de route, leçons, technologies) tient derrière son symbole, l'étude
-  se lit en rangées, et la barre du bas porte l'action principale entre le projet précédent et le suivant ;
+- quatre onglets en bas (Accueil, Projets, Parcours, Profil) et, au milieu, Me joindre ; la barre reste
+  visible sur chaque écran, fiche comprise, et rien ne la couvre ;
+- Me joindre est un écran : les adresses (chacune avec son bouton de copie), les profils, le CV, puis
+  le message écrit sur place ;
+- Projets : les familles en tuiles, la recherche, puis statut et technologie dans une feuille de filtres ;
+- une fiche par projet sur `/mobile/projets/<slug>`, page poussée avec son retour : l'action principale
+  (En ligne, Code ou Film) est dans la barre du haut, le film, les images, les leçons et la feuille de
+  route se lisent sur place, et le projet précédent et le suivant attendent en fin de page ;
+- l'étude de cas et le code ont leur page : `/mobile/projets/<slug>/etude` et `/mobile/projets/<slug>/code` ;
 - la page Chaîne CI/CD sur `/mobile/chaine`, la page Compétences dans Parcours, le CV dans Profil.
 
-Deux crans au plus : l'écran montre l'essentiel et son action, le secondaire monte en feuille, le rare
-s'ouvre depuis la feuille. Les feuilles vivent dans l'adresse (`?feuille=film`) : le bouton retour du
-téléphone les referme. Les briques communes (feuille, tuiles, rangées, segments, barre d'action)
-vivent dans `src/pages/mobile/systeme.tsx`.
+On va plus loin en traversant des pages, pas en ouvrant des panneaux : ce qui se lit en quelques lignes
+se déplie sur place, ce qui se lit longtemps a sa page. La seule feuille qui monte du bas est celle des
+filtres, pour un choix court ; elle s'arrête au-dessus des onglets. Les briques communes (rangées,
+replis, tuiles, segments, menu ancré, feuille) vivent dans `src/pages/mobile/systeme.tsx`.
 
 ## Ajouter un projet
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Download, FileText, Globe, Layers, Route, Share2, Workflow } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChevronRight, Download, FileText, Globe, Layers, Route, Share2, Workflow } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { BadgeStatut } from "../../composants/BadgeStatut";
 import { EtatRoute } from "../../composants/Blocs";
@@ -7,7 +7,7 @@ import { PROFIL } from "../../contenu/profil";
 import { demoPrincipale, PHARES, PROJETS, trouverProjet } from "../../projets";
 import type { Projet } from "../../projets/types";
 import { useMobile } from "./contexte";
-import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Surtitre, Tuile, Tuiles, useCouche } from "./systeme";
+import { BoutonRond, EnTete, Groupe, Liste, Rangee, RangeeDepliable, Surtitre, Tuile, Tuiles } from "./systeme";
 
 /**
  * L'accueil, allégé : quatre étages courts, rien d'ouvert d'office.
@@ -17,8 +17,8 @@ import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Surtitre, Tuile, Tu
  * 2. Une rangée de quatre symboles : les pages de la version ordinateur qui
  *    n'ont pas d'onglet (la chaîne, les compétences, le CV) et les projets en ligne.
  * 3. Par où commencer : trois façons d'évaluer ce travail, avec leur durée.
- * 4. Les projets phares en cartes qui défilent du pouce, et ce qui arrive
- *    derrière une rangée.
+ * 4. Les projets phares en cartes qui défilent du pouce, et ce qui arrive, qui
+ *    se déplie sur place.
  *
  * Les familles de projets ont quitté l'accueil : elles vivent en tête de l'onglet
  * Projets, là où elles filtrent.
@@ -26,7 +26,6 @@ import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Surtitre, Tuile, Tu
 export function AccueilMobile() {
   const { aller, partager } = useMobile();
   const navigate = useNavigate();
-  const [couche, ouvrir, fermer] = useCouche();
   const enLigne = PROJETS.filter((p) => p.statut === "en-ligne").length;
   const nombreTechnos = new Set(PROJETS.flatMap((p) => p.stack)).size;
   const demo = trouverProjet("rivdinde")?.demos?.[0];
@@ -98,25 +97,26 @@ export function AccueilMobile() {
 
         {aVenir.length > 0 && (
           <Liste>
-            <Rangee icone={<Route className="size-4" />} teinte="#6d5bd0" titre="Ce qui arrive" sous="Les feuilles de route des projets phares" valeur={<span className="text-xs font-medium text-encre-3">{aVenir.length}</span>} cible={{ onClick: () => ouvrir("a-venir") }} sonde="ce-qui-arrive" />
+            <RangeeDepliable icone={<Route className="size-4" />} teinte="#6d5bd0" titre="Ce qui arrive" sous="Les feuilles de route des projets phares" valeur={<span className="text-xs font-medium text-encre-3">{aVenir.length}</span>} sonde="ce-qui-arrive">
+              <ul className="divide-y divide-ligne overflow-hidden rounded-xl bg-surface-2" data-sonde="a-venir">
+                {aVenir.map(({ projet, etape }) => (
+                  <li key={projet.slug + etape.titre}>
+                    <Link to={`/mobile/projets/${projet.slug}#route`} className="flex items-center gap-3 px-3 py-2.5 transition active:bg-surface-3" data-sonde="etape-a-venir">
+                      {projet.logo ? <img src={projet.logo} alt="" className="size-8 shrink-0 rounded-lg object-cover" /> : <span className="size-8 shrink-0 rounded-lg" style={{ background: projet.couleur }} />}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13px] font-medium leading-snug text-encre">{etape.titre}</span>
+                        <span className="block text-xs text-encre-3">{projet.titre}</span>
+                      </span>
+                      <EtatRoute etat={etape.etat} />
+                      <ChevronRight className="size-4 shrink-0 text-encre-3" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </RangeeDepliable>
           </Liste>
         )}
       </main>
-
-      <Feuille ouverte={couche === "a-venir"} fermer={() => fermer()} titre="Ce qui arrive" sous="Les plateformes continuent : la suite, dans l'ordre" sonde="feuille-a-venir">
-        <Liste>
-          {aVenir.map(({ projet, etape }) => (
-            <Rangee
-              key={projet.slug + etape.titre}
-              icone={projet.logo ? <img src={projet.logo} alt="" className="size-9 rounded-xl object-cover" /> : undefined}
-              titre={etape.titre}
-              sous={projet.titre}
-              valeur={<EtatRoute etat={etape.etat} />}
-              cible={{ vers: `/mobile/projets/${projet.slug}?feuille=route` }}
-            />
-          ))}
-        </Liste>
-      </Feuille>
     </>
   );
 }

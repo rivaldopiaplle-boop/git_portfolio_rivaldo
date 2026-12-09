@@ -6,33 +6,33 @@ import { PROFIL } from "../contenu/profil";
 import { cx, retenirVueMobile, useTitre } from "../outils";
 import { AccueilMobile } from "./mobile/Accueil";
 import { ChaineMobile } from "./mobile/Chaine";
-import { FormulaireMessage, MoyensDeContact } from "./mobile/Contact";
-import { FournisseurMobile, ONGLETS, type IdOnglet, type OutilsMobile } from "./mobile/contexte";
+import { ContactMobile } from "./mobile/Contact";
+import { FournisseurMobile, ONGLETS, type Ecran, type OutilsMobile } from "./mobile/contexte";
 import { FicheMobile } from "./mobile/Fiche";
 import { ParcoursMobile } from "./mobile/Parcours";
 import { ProfilMobile } from "./mobile/Profil";
 import { ProjetsMobile } from "./mobile/Projets";
-import { Feuille, useCouche } from "./mobile/systeme";
 
 /**
  * La version téléphone, là où mène le QR code du CV.
  *
  * Qui scanne un CV papier tient un téléphone, souvent debout, souvent pressé : il
- * lui faut une application et non un site réduit. L'organisation est celle de
- * l'application mobile de Banque App :
+ * lui faut une application et non un site réduit.
  *
- * - quatre onglets en bas, à portée de pouce, et au centre le geste qu'on vient
- *   faire, ici me joindre ;
- * - chaque onglet a son en-tête, son titre et ses boutons ronds ;
- * - un écran empilé (une fiche, la chaîne) a son retour en haut à gauche et
- *   remplace la barre des onglets par sa propre action ;
- * - les feuilles qui montent du bas vivent dans l'adresse : le bouton retour du
- *   téléphone les referme.
+ * - Quatre onglets en bas et, au milieu, Me joindre. La barre reste visible sur
+ *   chaque écran, fiche comprise : on sait toujours où l'on est et comment en
+ *   sortir.
+ * - Chaque écran a son en-tête : le titre, et à droite l'action principale et
+ *   les boutons ronds. Un écran poussé (une fiche, son étude, son code, la
+ *   chaîne) a son retour en haut à gauche.
+ * - On va plus loin en traversant des pages, pas en ouvrant des panneaux ; la
+ *   seule feuille qui monte du bas est celle des filtres, et elle s'arrête
+ *   au-dessus des onglets.
  */
 
-/** Les anciennes adresses restent bonnes : « contact » mène au profil, qui le contient. */
-function ongletDe(valeur: string | null): IdOnglet {
-  if (valeur === "contact") return "profil";
+/** Les anciennes adresses restent bonnes : « contact » est redevenu un écran. */
+function ecranDe(valeur: string | null): Ecran {
+  if (valeur === "contact") return "contact";
   return ONGLETS.find((o) => o.id === valeur)?.id ?? "accueil";
 }
 
@@ -41,7 +41,6 @@ export default function Mobile() {
   const location = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [couche, ouvrirCouche, fermerCouche] = useCouche();
   const [message, setMessage] = useState<string | null>(null);
 
   // Une fiche complète ouverte d'ici saura proposer le retour vers la version téléphone.
@@ -49,13 +48,13 @@ export default function Mobile() {
     retenirVueMobile();
   }, []);
 
-  const fiche = location.pathname.match(/^\/mobile\/projets\/([^/]+)/)?.[1];
+  const [, fiche, partie] = location.pathname.match(/^\/mobile\/projets\/([^/]+)(?:\/(etude|code))?/) ?? [];
   const chaine = location.pathname === "/mobile/chaine";
-  const empile = Boolean(fiche || chaine);
-  const actif = ongletDe(params.get("onglet"));
+  const ecran = ecranDe(params.get("onglet"));
+  const onglet: Ecran = fiche || chaine ? "projets" : ecran;
 
   const aller = useCallback(
-    (id: IdOnglet, extra: Record<string, string> = {}) => {
+    (id: Ecran, extra: Record<string, string> = {}) => {
       const suite = new URLSearchParams(id === "accueil" ? extra : { onglet: id, ...extra });
       navigate({ pathname: "/mobile", search: suite.toString() ? `?${suite}` : "" });
       window.scrollTo(0, 0);
@@ -63,11 +62,28 @@ export default function Mobile() {
     [navigate],
   );
 
+  const joindre = useCallback(
+    (ecrire = false) => {
+      navigate({ pathname: "/mobile", search: "?onglet=contact", hash: ecrire ? "#message" : "" });
+      window.scrollTo(0, 0);
+    },
+    [navigate],
+  );
+
+  // Les liens de la version précédente ouvraient Me joindre en feuille : ils mènent à l'écran.
+  useEffect(() => {
+    const feuille = params.get("feuille");
+    if (location.pathname === "/mobile" && (feuille === "joindre" || feuille === "message")) {
+      navigate({ pathname: "/mobile", search: "?onglet=contact", hash: feuille === "message" ? "#message" : "" }, { replace: true });
+    }
+  }, [location.pathname, params, navigate]);
+
   const annoncer = useCallback((texte: string) => setMessage(texte), []);
 
   const partager = useCallback(async () => {
     const adresse = new URL(window.location.href);
     adresse.searchParams.delete("feuille");
+    adresse.hash = "";
     try {
       if (navigator.share) await navigator.share({ title: `${PROFIL.prenom} ${PROFIL.nom}, portfolio`, url: adresse.toString() });
       else {
@@ -79,8 +95,6 @@ export default function Mobile() {
     }
   }, []);
 
-  const joindre = useCallback((ecrire = false) => ouvrirCouche(ecrire ? "message" : "joindre"), [ouvrirCouche]);
-
   useEffect(() => {
     if (!message) return;
     const id = window.setTimeout(() => setMessage(null), 2200);
@@ -88,40 +102,36 @@ export default function Mobile() {
   }, [message]);
 
   const outils = useMemo<OutilsMobile>(() => ({ aller, partager, annoncer, joindre }), [aller, partager, annoncer, joindre]);
-  // Arrivé directement sur une fiche (lien partagé), le retour mène à la liste plutôt que hors du site.
-  const retour = () => ((window.history.state as { idx?: number } | null)?.idx ? navigate(-1) : aller(fiche ? "projets" : "accueil"));
+  // Arrivé directement sur un écran poussé (lien partagé), le retour remonte d'un cran dans le site plutôt que d'en sortir.
+  const dansLHistorique = () => Boolean((window.history.state as { idx?: number } | null)?.idx);
+  const retour = () => {
+    if (dansLHistorique()) navigate(-1);
+    else if (fiche && partie) navigate(`/mobile/projets/${fiche}`, { replace: true });
+    else aller(fiche ? "projets" : "accueil");
+  };
 
   return (
     <FournisseurMobile value={outils}>
       <div className="min-h-svh bg-fond" data-sonde="mobile">
-        <div className="mx-auto flex min-h-svh max-w-[480px] flex-col bg-fond pb-[calc(84px+env(safe-area-inset-bottom))] sm:border-x sm:border-ligne">
+        <div className="mx-auto flex min-h-svh max-w-[480px] flex-col bg-fond pb-[calc(76px+env(safe-area-inset-bottom))] sm:border-x sm:border-ligne">
           {fiche ? (
-            <FicheMobile slug={fiche} retour={retour} />
+            <FicheMobile slug={fiche} partie={partie as "etude" | "code" | undefined} retour={retour} />
           ) : chaine ? (
             <ChaineMobile retour={retour} />
           ) : (
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={actif} className="flex flex-1 flex-col" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-                {actif === "accueil" && <AccueilMobile />}
-                {actif === "projets" && <ProjetsMobile />}
-                {actif === "parcours" && <ParcoursMobile />}
-                {actif === "profil" && <ProfilMobile />}
+              <motion.div key={ecran} className="flex flex-1 flex-col" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
+                {ecran === "accueil" && <AccueilMobile />}
+                {ecran === "projets" && <ProjetsMobile />}
+                {ecran === "parcours" && <ParcoursMobile />}
+                {ecran === "profil" && <ProfilMobile />}
+                {ecran === "contact" && <ContactMobile />}
               </motion.div>
             </AnimatePresence>
           )}
 
-          {!empile && <BarreDuBas actif={actif} aller={aller} joindre={() => joindre()} />}
+          <BarreDuBas actif={onglet} aller={aller} />
         </div>
-
-        <Feuille
-          ouverte={couche === "joindre" || couche === "message"}
-          fermer={() => fermerCouche({ tout: true })}
-          retour={couche === "message" ? () => fermerCouche() : undefined}
-          titre={couche === "message" ? "Écrire un message" : "Me joindre"}
-          sous={`${PROFIL.recherche}, ${PROFIL.disponibilite.toLowerCase()}`}
-        >
-          {couche === "message" ? <FormulaireMessage apres={() => fermerCouche({ tout: true })} /> : <MoyensDeContact ecrire={() => ouvrirCouche("message", { empiler: true })} />}
-        </Feuille>
 
         <AnimatePresence>
           {message && (
@@ -130,7 +140,7 @@ export default function Mobile() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[70] mx-auto w-fit rounded-full bg-encre px-4 py-2 text-sm text-surface shadow-lg"
+              className="fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[70] mx-auto w-fit rounded-full bg-encre px-4 py-2 text-sm text-surface shadow-lg"
               data-sonde="annonce"
             >
               {message}
@@ -143,12 +153,12 @@ export default function Mobile() {
 }
 
 /**
- * La barre du bas : quatre onglets et, au centre, le bouton rond qui fait monter les
- * moyens de me joindre. Comme dans Banque App, le geste qu'on vient faire ne
- * s'enterre pas dans un sous-menu, et l'onglet actif prend la couleur d'accent,
- * symbole et nom.
+ * La barre du bas : quatre onglets et, au milieu, Me joindre, plein et vert. Il
+ * reste dans la hauteur de la barre : rien ne déborde sur l'écran ni sur une
+ * feuille. L'onglet actif prend la couleur d'accent, symbole et nom ; sur un
+ * écran poussé, c'est l'onglet d'où il vient.
  */
-function BarreDuBas({ actif, aller, joindre }: { actif: IdOnglet; aller: (id: IdOnglet) => void; joindre: () => void }) {
+function BarreDuBas({ actif, aller }: { actif: Ecran; aller: (id: Ecran) => void }) {
   const [gauche, droite] = [ONGLETS.slice(0, 2), ONGLETS.slice(2)];
   const onglet = (o: (typeof ONGLETS)[number]) => {
     const selectionne = o.id === actif;
@@ -165,6 +175,7 @@ function BarreDuBas({ actif, aller, joindre }: { actif: IdOnglet; aller: (id: Id
       </button>
     );
   };
+  const contact = actif === "contact";
   return (
     <nav
       aria-label="Navigation principale"
@@ -173,18 +184,18 @@ function BarreDuBas({ actif, aller, joindre }: { actif: IdOnglet; aller: (id: Id
     >
       <div className="grid grid-cols-5">
         {gauche.map(onglet)}
-        <div className="relative flex justify-center">
-          <button
-            type="button"
-            onClick={joindre}
-            aria-label="Me joindre"
-            data-sonde="me-joindre"
-            className="absolute -top-6 grid size-[54px] place-items-center rounded-full border-[3px] border-fond bg-vert text-white shadow-[0_6px_16px_rgb(12_148_103/0.35)] transition active:scale-95"
-          >
-            <Send className="size-[22px]" />
-          </button>
-          <span className="mt-auto pb-2 text-[10.5px] font-medium text-encre-3">Me joindre</span>
-        </div>
+        <button
+          type="button"
+          onClick={() => aller("contact")}
+          aria-current={contact ? "page" : undefined}
+          data-sonde="me-joindre"
+          className={cx("flex h-[60px] flex-col items-center justify-center gap-0.5 text-[10.5px] transition active:opacity-70", contact ? "font-semibold text-vert" : "font-medium text-encre-3")}
+        >
+          <span className={cx("grid h-[30px] w-11 place-items-center rounded-full text-white transition", contact ? "bg-vert ring-4 ring-vert/20" : "bg-vert")}>
+            <Send className="size-[17px]" />
+          </span>
+          Me joindre
+        </button>
         {droite.map(onglet)}
       </div>
     </nav>

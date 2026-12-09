@@ -2,9 +2,9 @@ import { CalendarClock, FileText, Languages, MapPin, Monitor, School, Send, Shar
 import { Logo } from "../../composants/Logo";
 import { ATOUTS } from "../../contenu/parcours";
 import { PROFIL } from "../../contenu/profil";
-import { LigneAdresse, SymboleGithub, SymboleLinkedin } from "./Contact";
+import { SymboleGithub, SymboleLinkedin } from "./Contact";
 import { useMobile } from "./contexte";
-import { BoutonRond, EnTete, Groupe, Rangee, Tuile, Tuiles } from "./systeme";
+import { BoutonRond, EnTete, Groupe, Liste, Rangee, Tuile, Tuiles } from "./systeme";
 
 /**
  * Le profil, comme celui de Banque App : une carte d'identité en haut, quatre
@@ -63,12 +63,10 @@ export function ProfilMobile() {
           ))}
         </Groupe>
 
-        <Groupe titre="Contact" sonde="contact-profil">
-          <LigneAdresse adresse={PROFIL.email} sous="Adresse ENIB" />
-          <LigneAdresse adresse={PROFIL.emailSecondaire} sous="Adresse personnelle, durable" />
-          <Rangee icone={<Share2 className="size-4" />} titre="Partager ce portfolio" sous="À un collègue, en un geste" cible={{ onClick: partager }} />
+        <Liste>
+          <Rangee icone={<Send className="size-4" />} teinte="#0c9467" titre="Me joindre" sous="Les adresses, les profils, et un message à écrire" cible={{ onClick: () => joindre() }} sonde="vers-contact" />
           <Rangee icone={<Monitor className="size-4" />} titre="Version ordinateur" sous="La même chose sur grand écran" cible={{ vers: "/" }} />
-        </Groupe>
+        </Liste>
       </main>
     </>
   );

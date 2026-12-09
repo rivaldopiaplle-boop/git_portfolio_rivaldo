@@ -11,15 +11,18 @@ export const ONGLETS = [
 
 export type IdOnglet = (typeof ONGLETS)[number]["id"];
 
+/** Les écrans du premier niveau : les quatre onglets et, au milieu de la barre, Me joindre. */
+export type Ecran = IdOnglet | "contact";
+
 /** Ce que chaque écran peut demander à la coquille du téléphone. */
 export interface OutilsMobile {
-  /** Changer d'onglet, avec des filtres éventuels dans l'adresse. */
-  aller: (id: IdOnglet, extra?: Record<string, string>) => void;
+  /** Changer d'écran du premier niveau, avec des filtres éventuels dans l'adresse. */
+  aller: (id: Ecran, extra?: Record<string, string>) => void;
   /** Partager la page affichée, ou copier son adresse. */
   partager: () => void;
   /** Un message bref en bas de l'écran : « Adresse copiée ». */
   annoncer: (texte: string) => void;
-  /** Faire monter la feuille des moyens de me joindre ; `ecrire` ouvre directement le message. */
+  /** Ouvrir l'écran Me joindre ; `ecrire` descend directement au formulaire. */
   joindre: (ecrire?: boolean) => void;
 }
 

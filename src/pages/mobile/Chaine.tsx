@@ -1,11 +1,11 @@
-import { ArrowRight, CircleHelp, Gauge, Lock, ShieldCheck, Undo2 } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { BookOpen, CircleHelp, Gauge, Lock, ShieldCheck, Undo2 } from "lucide-react";
+import { useSearchParams } from "react-router";
 import { GENRES, Pipeline } from "../../composants/Pipeline";
 import { TerminalVivant } from "../../composants/TerminalVivant";
 import { useTitre } from "../../outils";
 import { PROJETS } from "../../projets";
 import { CATEGORIES } from "../../projets/categories";
-import { BarreAction, BoutonRetour, BoutonRond, CLASSE_PRINCIPAL, Feuille, Groupe, Liste, Rangee, Surtitre, Tuile, Tuiles, useCouche } from "./systeme";
+import { BoutonRetour, Groupe, Liste, Rangee, Repli, Surtitre, Tuile, Tuiles } from "./systeme";
 
 const PRINCIPES = [
   { icone: ShieldCheck, titre: "Tester contre du vrai", texte: "PostgreSQL et serveur de courriel réels dans la chaîne : une imitation ne casse jamais comme la production." },
@@ -15,15 +15,14 @@ const PRINCIPES = [
 ];
 
 /**
- * La chaîne CI/CD, la page de la version ordinateur en écran empilé : les projets
- * qui en ont une en tuiles à leur logo, la chaîne choisie dessous, rejouée étage
- * par étage, puis ce qu'elle garantit. La légende monte en feuille depuis le
- * bouton rond ; l'action du bas mène à la fiche du projet.
+ * La chaîne CI/CD, la page de la version ordinateur en page poussée, la barre
+ * d'onglets dessous : les projets qui en ont une en tuiles à leur logo, la chaîne
+ * choisie, rejouée étage par étage, le lien vers la fiche du projet, la légende
+ * qui se déplie sur place, puis ce que la chaîne garantit.
  */
 export function ChaineMobile({ retour }: { retour: () => void }) {
   useTitre("Chaîne CI/CD | Rivaldo Piaplle");
   const [params, setParams] = useSearchParams();
-  const [couche, ouvrir, fermer] = useCouche();
   const avecChaine = PROJETS.filter((p) => p.pipeline);
   const projet = avecChaine.find((p) => p.slug === params.get("projet")) ?? avecChaine[0];
   if (!projet?.pipeline) return null;
@@ -36,7 +35,6 @@ export function ChaineMobile({ retour }: { retour: () => void }) {
           <h1 className="truncate text-[18px] font-bold tracking-tight text-encre">Chaîne CI/CD</h1>
           <p className="truncate text-xs text-encre-3">Relevée dans les vrais fichiers de workflow</p>
         </div>
-        <BoutonRond titre="Lire la chaîne" icone={CircleHelp} onClick={() => ouvrir("legende")} sonde="bouton-legende" />
       </header>
 
       <main className="flex-1 space-y-5 px-4 pb-4 pt-1" data-sonde="chaine-mobile">
@@ -65,6 +63,27 @@ export function ChaineMobile({ retour }: { retour: () => void }) {
           </div>
         </section>
 
+        <Liste>
+          <Rangee icone={<BookOpen className="size-4" />} teinte={projet.couleur} titre={`La fiche de ${projet.titre}`} sous="Le projet que cette chaîne livre" cible={{ vers: `/mobile/projets/${projet.slug}` }} sonde="vers-fiche" />
+        </Liste>
+
+        <Repli titre="Lire la chaîne" sous="Ce que veut dire chaque étage" icone={CircleHelp} sonde="legende">
+          <ul className="space-y-3">
+            {Object.values(GENRES).map(({ nom, icone: Icone, explication }) => (
+              <li key={nom} className="flex items-start gap-2.5">
+                <Icone className="mt-0.5 size-4 shrink-0 text-encre-3" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-encre">{nom}</span>
+                  <span className="block text-xs leading-snug text-encre-3">{explication}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 rounded-xl bg-surface-2 p-3 text-[13px] leading-relaxed text-encre-2">
+            Une étape sans pastille n'a pas encore tourné ; l'étape entourée est en cours ; le vert dit qu'elle est passée.
+          </p>
+        </Repli>
+
         <Groupe titre="Ce que la chaîne garantit">
           {PRINCIPES.map(({ icone: Icone, titre, texte }) => (
             <Rangee key={titre} icone={<Icone className="size-4" />} teinte="#0c9467" titre={titre} sous={texte} />
@@ -78,23 +97,6 @@ export function ChaineMobile({ retour }: { retour: () => void }) {
           </div>
         </section>
       </main>
-
-      <BarreAction>
-        <Link to={`/mobile/projets/${projet.slug}`} className={CLASSE_PRINCIPAL} data-sonde="action-principale">
-          La fiche de {projet.titre} <ArrowRight className="size-4" />
-        </Link>
-      </BarreAction>
-
-      <Feuille ouverte={couche === "legende"} fermer={() => fermer()} titre="Lire la chaîne" sous="Ce que veut dire chaque étage" sonde="feuille-legende">
-        <Liste>
-          {Object.values(GENRES).map(({ nom, icone: Icone, explication }) => (
-            <Rangee key={nom} icone={<Icone className="size-4" />} titre={nom} sous={explication} />
-          ))}
-        </Liste>
-        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-[13px] leading-relaxed text-encre-2">
-          Une étape sans pastille n'a pas encore tourné ; l'étape entourée est en cours ; le vert dit qu'elle est passée.
-        </p>
-      </Feuille>
     </>
   );
 }

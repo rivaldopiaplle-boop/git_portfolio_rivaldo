@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
-import { useEffect, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { cx } from "../../outils";
 
@@ -8,22 +8,21 @@ import { cx } from "../../outils";
 export type LucideIcon = ComponentType<{ className?: string; style?: CSSProperties }>;
 
 /**
- * Les gestes de la version téléphone, repris de l'application mobile de Banque App.
+ * Les gestes de la version téléphone.
  *
- * Un téléphone n'a ni rail ni panneau latéral : il a une pile d'écrans, des
- * surfaces qui montent du bas et des replis. Le principe qui les relie tient en
- * trois étages, jamais plus :
+ * La barre d'onglets reste en bas, visible sur chaque écran : rien ne la couvre,
+ * rien ne la remplace. Pour aller plus loin, on traverse des pages, chacune avec
+ * son retour en haut à gauche, et non des panneaux qui surgissent :
  *
- * 0. l'écran montre l'essentiel et son action principale, toujours visibles ;
- * 1. le secondaire se range derrière un symbole, une rangée ou une feuille ;
- * 2. le rare se range un cran plus loin, dans la feuille elle-même.
+ * - ce qui se lit en quelques lignes se déplie sur place (un repli) ;
+ * - ce qui se lit longtemps (une étude, du code) a sa page, avec son adresse ;
+ * - la feuille du bas ne sert qu'à un choix court (des filtres) et s'arrête
+ *   au-dessus de la barre d'onglets ;
+ * - choisir entre deux ou trois liens se fait dans un menu ancré à son bouton.
  *
- * Au-delà de deux crans, on ne sait plus où l'on est ni ce qui reste caché :
- * un recruteur qui ne trouve pas une preuve ne la cherchera pas. Chaque symbole
- * porte donc son nom, et chaque rangée dit ce qu'elle ouvre.
- *
- * Une convention tient tout l'ensemble : une ligne qui porte un chevron emmène
- * quelque part, une ligne sans chevron ne se touche pas.
+ * L'action principale d'une page tient dans sa barre du haut, en un mot court.
+ * Une convention tient l'ensemble : un chevron vers la droite emmène ailleurs,
+ * un chevron vers le bas déplie sur place, une ligne sans chevron ne se touche pas.
  */
 
 /* ─── Les couches ouvertes, dans l'adresse ─────────────────────────────────── */
@@ -132,20 +131,23 @@ export function BoutonRetour({ onClick }: { onClick: () => void }) {
 
 /* ─── La feuille qui monte du bas ──────────────────────────────────────────── */
 
+/** La hauteur de la barre d'onglets : une feuille s'arrête au-dessus, la barre reste à portée. */
+export const HAUTEUR_ONGLETS = "calc(61px + env(safe-area-inset-bottom))";
+
 /**
- * Au lieu de quitter l'écran, une surface monte et couvre une partie de la page ;
- * on la renvoie d'un glissement de sa poignée vers le bas, d'un toucher sur le
- * fond, par Échap ou par le bouton retour du téléphone.
+ * Une surface monte pour un choix court (des filtres), sans quitter l'écran. Elle
+ * s'arrête au-dessus de la barre d'onglets, qui reste visible et utilisable ; on
+ * la renvoie d'un glissement de sa poignée, d'un toucher sur le fond, par Échap
+ * ou par le bouton retour du téléphone.
  *
  * Seule la poignée se glisse : glisser toute la feuille empêchait de faire
- * défiler un contenu long, un extrait de code ou les chapitres d'un film.
+ * défiler son contenu.
  */
 export function Feuille({
   ouverte,
   fermer,
   titre,
   sous,
-  retour,
   pied,
   sonde,
   children,
@@ -154,9 +156,7 @@ export function Feuille({
   fermer: () => void;
   titre: string;
   sous?: string;
-  /** Un second cran : la flèche ramène au premier au lieu de tout fermer. */
-  retour?: () => void;
-  /** L'action principale, collée en bas, à portée de pouce. */
+  /** Le bouton qui valide le choix, collé en bas de la feuille. */
   pied?: ReactNode;
   sonde?: string;
   children: ReactNode;
@@ -178,14 +178,14 @@ export function Feuille({
   return (
     <AnimatePresence>
       {ouverte && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed inset-x-0 top-0 z-40 overflow-hidden" style={{ bottom: HAUTEUR_ONGLETS }}>
           <motion.div className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fermer} />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby={id}
             data-sonde="feuille"
-            className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-[480px] flex-col rounded-t-3xl border-t border-ligne bg-surface"
+            className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80%] max-w-[480px] flex-col rounded-t-3xl border-x border-t border-ligne bg-surface shadow-[0_-8px_24px_rgb(15_20_32/0.12)]"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -202,11 +202,6 @@ export function Feuille({
             <div className="shrink-0 touch-none px-4 pt-2.5" onPointerDown={(e) => controles.start(e)}>
               <div className="mx-auto h-1 w-10 rounded-full bg-ligne-forte" />
               <div className="flex items-center gap-2.5 py-3">
-                {retour && (
-                  <button type="button" onClick={retour} aria-label="Revenir" data-sonde="feuille-retour" className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-3 text-encre-2">
-                    <ChevronLeft className="size-4" />
-                  </button>
-                )}
                 <div className="min-w-0 flex-1">
                   <h2 id={id} className="truncate text-base font-semibold text-encre">
                     {titre}
@@ -221,12 +216,83 @@ export function Feuille({
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4" data-sonde={sonde ?? "feuille-contenu"}>
               {children}
             </div>
-            {pied && <div className="shrink-0 border-t border-ligne px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">{pied}</div>}
-            {!pied && <div className="shrink-0 pb-[env(safe-area-inset-bottom)]" />}
+            {pied && <div className="shrink-0 border-t border-ligne px-4 py-3">{pied}</div>}
           </motion.div>
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+/* ─── Le menu ancré à son bouton ───────────────────────────────────────────── */
+
+/** Le bouton d'action d'une barre du haut : plein, vert, un symbole et un mot. */
+export const CLASSE_COMPACT =
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-vert px-3 text-[13px] font-semibold text-white transition active:brightness-95";
+
+export interface ChoixMenu {
+  titre: string;
+  detail?: string;
+  href: string;
+  icone?: ReactNode;
+}
+
+/**
+ * Deux ou trois liens derrière un même bouton : ils tombent sous lui, alignés à
+ * sa droite, comme le bouton Code de GitHub. Un toucher ailleurs, Échap ou un
+ * choix les referment.
+ */
+export function MenuAncre({ libelle, icone: Icone, choix, sonde }: { libelle: string; icone: LucideIcon; choix: ChoixMenu[]; sonde?: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
+  const racine = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const dehors = (e: PointerEvent) => racine.current && !racine.current.contains(e.target as Node) && setOuvert(false);
+    const clavier = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    document.addEventListener("pointerdown", dehors);
+    window.addEventListener("keydown", clavier);
+    return () => {
+      document.removeEventListener("pointerdown", dehors);
+      window.removeEventListener("keydown", clavier);
+    };
+  }, [ouvert]);
+
+  return (
+    <div ref={racine} className="relative shrink-0">
+      <button type="button" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} aria-controls={id} aria-haspopup="menu" className={CLASSE_COMPACT} data-sonde={sonde}>
+        <Icone className="size-4" />
+        {libelle}
+        <ChevronDown className={cx("size-3.5 transition-transform", ouvert && "rotate-180")} />
+      </button>
+      <AnimatePresence>
+        {ouvert && (
+          <motion.ul
+            id={id}
+            role="menu"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14 }}
+            className="absolute right-0 top-[calc(100%+6px)] z-30 w-[min(280px,calc(100vw-32px))] divide-y divide-ligne overflow-hidden rounded-2xl border border-ligne bg-surface shadow-[0_12px_32px_rgb(15_20_32/0.16)]"
+            data-sonde="menu-ancre"
+          >
+            {choix.map((c) => (
+              <li key={c.href} role="none">
+                <a role="menuitem" href={c.href} target="_blank" rel="noreferrer" onClick={() => setOuvert(false)} className="flex items-center gap-3 px-3.5 py-3 transition active:bg-surface-2">
+                  {c.icone && <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-vert/10 text-vert">{c.icone}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium leading-snug text-encre">{c.titre}</span>
+                    {c.detail && <span className="mt-0.5 block text-xs leading-snug text-encre-3">{c.detail}</span>}
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-encre-3" />
+                </a>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -238,6 +304,7 @@ export function Repli({
   sous,
   icone: Icone,
   ouvertParDefaut = false,
+  ancre,
   sonde,
   children,
 }: {
@@ -245,14 +312,19 @@ export function Repli({
   sous?: string;
   icone: LucideIcon;
   ouvertParDefaut?: boolean;
+  /** L'identifiant de la section : une adresse en `#ancre` y mène et l'ouvre. */
+  ancre?: string;
   sonde?: string;
   children: ReactNode;
 }) {
   const [ouvert, setOuvert] = useState(ouvertParDefaut);
   const id = useId();
+  useEffect(() => {
+    if (ouvertParDefaut) setOuvert(true);
+  }, [ouvertParDefaut]);
   return (
-    <section className="carte overflow-hidden rounded-2xl" data-sonde={sonde}>
-      <button type="button" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} aria-controls={id} className="flex w-full items-center gap-3 px-3.5 py-3 text-left">
+    <section id={ancre} className="carte scroll-mt-20 overflow-hidden rounded-2xl" data-sonde={sonde}>
+      <button type="button" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} aria-controls={id} className="flex w-full items-center gap-3 px-3.5 py-3 text-left" data-sonde="deplier">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-vert/10 text-vert">
           <Icone className="size-4" />
         </span>
@@ -265,7 +337,9 @@ export function Repli({
       <AnimatePresence initial={false}>
         {ouvert && (
           <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-            <div className="border-t border-ligne px-3.5 pb-3.5 pt-3">{children}</div>
+            <div className="border-t border-ligne px-3.5 pb-3.5 pt-3" data-sonde="deplie">
+              {children}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -431,6 +505,60 @@ export function Rangee({
   return <li data-sonde={sonde}>{element}</li>;
 }
 
+/**
+ * Une rangée qui se déplie sur place, dans sa liste : le détail apparaît sous
+ * elle, sans panneau ni changement d'écran. Le chevron tourne vers le bas.
+ */
+export function RangeeDepliable({
+  icone,
+  teinte,
+  titre,
+  sous,
+  valeur,
+  sonde,
+  children,
+}: {
+  icone?: ReactNode;
+  teinte?: string;
+  titre: ReactNode;
+  sous?: ReactNode;
+  valeur?: ReactNode;
+  sonde?: string;
+  children: ReactNode;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
+  return (
+    <li data-sonde={sonde} data-ouvert={ouvert || undefined}>
+      <button type="button" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} aria-controls={id} className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition active:bg-surface-2" data-sonde="deplier">
+        {icone && (
+          <span
+            className={cx("grid size-9 shrink-0 place-items-center rounded-xl", !teinte && "bg-surface-3 text-encre-2")}
+            style={teinte ? { color: teinte, background: `color-mix(in srgb, ${teinte} 12%, var(--color-surface))` } : undefined}
+          >
+            {icone}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium leading-snug text-encre">{titre}</span>
+          {sous && <span className="mt-0.5 block text-xs leading-snug text-encre-3">{sous}</span>}
+        </span>
+        {valeur !== undefined && <span className="shrink-0 text-right text-sm font-semibold text-encre">{valeur}</span>}
+        <ChevronDown className={cx("size-4 shrink-0 text-encre-3 transition-transform", ouvert && "rotate-180")} />
+      </button>
+      <AnimatePresence initial={false}>
+        {ouvert && (
+          <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+            <div className="px-3.5 pb-3.5" data-sonde="deplie">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </li>
+  );
+}
+
 /* ─── Les segments ─────────────────────────────────────────────────────────── */
 
 /** Des vues qui parlent de la même chose se relaient au même endroit, sans occuper la barre du bas. */
@@ -469,22 +597,7 @@ export function Puce({ texte, retirer }: { texte: string; retirer: () => void })
   );
 }
 
-/* ─── La barre d'action d'un écran empilé ──────────────────────────────────── */
-
-/**
- * Un écran empilé (une fiche, la chaîne) remplace la barre des onglets par sa
- * propre action, collée en bas, comme le bouton Continuer d'un virement.
- */
-export function BarreAction({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[480px] items-center gap-2 border-t border-ligne bg-surface/95 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur"
-      data-sonde="barre-action"
-    >
-      {children}
-    </div>
-  );
-}
+/* ─── Les boutons pleins ───────────────────────────────────────────────────── */
 
 /** Le bouton principal : plein, vert, le seul de l'écran. */
 export const CLASSE_PRINCIPAL = "flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-vert px-4 py-3 text-sm font-semibold text-white transition active:brightness-95";

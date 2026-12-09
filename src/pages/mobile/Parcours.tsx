@@ -6,7 +6,7 @@ import { EXPERIENCES, FORMATION, type ElementParcours } from "../../contenu/parc
 import { PROFIL } from "../../contenu/profil";
 import { TECHNOS } from "../../contenu/technos";
 import { PROJETS, trouverProjet } from "../../projets";
-import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Segments, useCouche } from "./systeme";
+import { BoutonRond, EnTete, Groupe, Liste, Rangee, RangeeDepliable, Segments } from "./systeme";
 
 type Vue = "formation" | "experiences" | "competences";
 const VUES: Vue[] = ["formation", "experiences", "competences"];
@@ -14,13 +14,12 @@ const VUES: Vue[] = ["formation", "experiences", "competences"];
 /**
  * Le parcours, en trois vues qui se relaient au même endroit, comme les segments
  * de Banque App. Chaque étape tient en une rangée (quoi, où, quand, la mention à
- * droite comme un solde) ; le détail et les projets liés montent en feuille.
- * Les compétences se lisent par domaine ; chaque outil mène aux projets qui
- * s'en servent.
+ * droite comme un solde) ; le détail et les projets liés se déplient sous elle,
+ * sur place. Les compétences se lisent par domaine, qui se déplie sur ses
+ * outils ; chaque outil mène aux projets qui s'en servent.
  */
 export function ParcoursMobile() {
   const [params, setParams] = useSearchParams();
-  const [couche, ouvrir, fermer] = useCouche();
   const vue: Vue = VUES.find((v) => v === params.get("vue")) ?? "formation";
   const choisir = (v: Vue) => {
     const suite = new URLSearchParams(params);
@@ -31,8 +30,6 @@ export function ParcoursMobile() {
   };
 
   const elements = vue === "experiences" ? EXPERIENCES : FORMATION;
-  const element = couche?.startsWith("etape-") ? elements[Number(couche.slice(6))] : undefined;
-  const domaine = couche?.startsWith("domaine-") ? COMPETENCES[Number(couche.slice(8))] : undefined;
 
   return (
     <>
@@ -50,10 +47,10 @@ export function ParcoursMobile() {
 
         {vue === "competences" ? (
           <Groupe titre={`${COMPETENCES.length} domaines`} sonde="competences">
-            {COMPETENCES.map((c, i) => {
+            {COMPETENCES.map((c) => {
               const projets = PROJETS.filter((p) => p.stack.some((t) => c.technos.includes(t))).length;
               return (
-                <Rangee
+                <RangeeDepliable
                   key={c.titre}
                   icone={<c.icone className="size-4" />}
                   teinte="#0c9467"
@@ -68,16 +65,17 @@ export function ParcoursMobile() {
                       ))}
                     </span>
                   }
-                  cible={{ onClick: () => ouvrir(`domaine-${i}`) }}
                   sonde="rangee-domaine"
-                />
+                >
+                  <OutilsDuDomaine texte={c.texte} technos={c.technos} />
+                </RangeeDepliable>
               );
             })}
           </Groupe>
         ) : (
           <Groupe titre={vue === "formation" ? `${FORMATION.length} diplômes` : `${EXPERIENCES.length} expériences`} sonde="etapes">
-            {elements.map((e, i) => (
-              <Rangee
+            {elements.map((e) => (
+              <RangeeDepliable
                 key={e.titre + e.periode}
                 icone={vue === "formation" ? <GraduationCap className="size-4" /> : <Briefcase className="size-4" />}
                 teinte={vue === "formation" ? "#0a7fb0" : "#6d5bd0"}
@@ -89,37 +87,14 @@ export function ParcoursMobile() {
                   </>
                 }
                 valeur={e.mention ? <span className="rounded-full bg-vert/10 px-2 py-0.5 text-[11px] font-medium text-vert">{e.mention.split(" · ")[0]}</span> : undefined}
-                cible={{ onClick: () => ouvrir(`etape-${i}`) }}
                 sonde="rangee-etape"
-              />
+              >
+                <DetailEtape element={e} />
+              </RangeeDepliable>
             ))}
           </Groupe>
         )}
       </main>
-
-      <Feuille ouverte={Boolean(element)} fermer={() => fermer()} titre={element?.titre ?? ""} sous={element?.periode} sonde="feuille-etape">
-        {element && <DetailEtape element={element} />}
-      </Feuille>
-
-      <Feuille ouverte={Boolean(domaine)} fermer={() => fermer()} titre={domaine?.titre ?? ""} sous={domaine?.texte} sonde="feuille-domaine">
-        {domaine && (
-          <Liste>
-            {domaine.technos.map((techno) => {
-              const nombre = PROJETS.filter((p) => p.stack.includes(techno)).length;
-              return (
-                <Rangee
-                  key={techno}
-                  icone={<IconeTechno techno={techno} taille={18} />}
-                  titre={TECHNOS[techno].nom}
-                  sous={nombre === 0 ? "Utilisée en formation" : `${nombre} projet${nombre > 1 ? "s" : ""}`}
-                  cible={nombre > 0 ? { vers: `/mobile?onglet=projets&techno=${techno}` } : undefined}
-                  sonde="rangee-outil"
-                />
-              );
-            })}
-          </Liste>
-        )}
-      </Feuille>
     </>
   );
 }
@@ -127,15 +102,19 @@ export function ParcoursMobile() {
 function DetailEtape({ element }: { element: ElementParcours }) {
   const projets = (element.projets ?? []).map(trouverProjet).filter((p) => p !== undefined);
   return (
-    <div className="space-y-4">
-      <Liste>
-        <Rangee icone={<MapPin className="size-4" />} titre={element.lieu} />
-        {element.mention && <Rangee icone={<Award className="size-4" />} teinte="#0c9467" titre={element.mention} />}
-      </Liste>
+    <div className="space-y-3 rounded-xl bg-surface-2 p-3">
+      <p className="flex items-start gap-2 text-[13px] text-encre-2">
+        <MapPin className="mt-0.5 size-4 shrink-0 text-encre-3" /> {element.lieu}
+      </p>
+      {element.mention && (
+        <p className="flex items-start gap-2 text-[13px] font-medium text-vert">
+          <Award className="mt-0.5 size-4 shrink-0" /> {element.mention}
+        </p>
+      )}
       {element.details && (
-        <ul className="space-y-2">
+        <ul className="space-y-1.5">
           {element.details.map((d) => (
-            <li key={d} className="flex gap-2.5 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed text-encre-2">
+            <li key={d} className="flex gap-2.5 text-[13px] leading-relaxed text-encre-2">
               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-vert" />
               {d}
             </li>
@@ -143,18 +122,46 @@ function DetailEtape({ element }: { element: ElementParcours }) {
         </ul>
       )}
       {projets.length > 0 && (
-        <Groupe titre="Projets menés dans ce cadre">
-          {projets.map((p) => (
-            <Rangee
-              key={p.slug}
-              icone={p.logo ? <img src={p.logo} alt="" className="size-9 rounded-xl object-cover" /> : <span className="size-4 rounded-full" style={{ background: p.couleur }} />}
-              titre={p.titre}
-              sous={<span className="line-clamp-1">{p.accroche}</span>}
-              cible={{ vers: `/mobile/projets/${p.slug}` }}
-            />
-          ))}
-        </Groupe>
+        <div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-encre-3">Projets menés dans ce cadre</p>
+          <Liste>
+            {projets.map((p) => (
+              <Rangee
+                key={p.slug}
+                icone={p.logo ? <img src={p.logo} alt="" className="size-9 rounded-xl object-cover" /> : <span className="size-4 rounded-full" style={{ background: p.couleur }} />}
+                titre={p.titre}
+                sous={<span className="line-clamp-1">{p.accroche}</span>}
+                cible={{ vers: `/mobile/projets/${p.slug}` }}
+                sonde="projet-de-l-etape"
+              />
+            ))}
+          </Liste>
+        </div>
       )}
+    </div>
+  );
+}
+
+/** Les outils d'un domaine ; ceux qui servent dans un projet mènent au catalogue filtré. */
+function OutilsDuDomaine({ texte, technos }: { texte: string; technos: (typeof COMPETENCES)[number]["technos"] }) {
+  return (
+    <div className="space-y-2.5">
+      <p className="px-0.5 text-[13px] leading-relaxed text-encre-2">{texte}</p>
+      <Liste>
+        {technos.map((techno) => {
+          const nombre = PROJETS.filter((p) => p.stack.includes(techno)).length;
+          return (
+            <Rangee
+              key={techno}
+              icone={<IconeTechno techno={techno} taille={18} />}
+              titre={TECHNOS[techno].nom}
+              sous={nombre === 0 ? "Utilisée en formation" : `${nombre} projet${nombre > 1 ? "s" : ""}`}
+              cible={nombre > 0 ? { vers: `/mobile?onglet=projets&techno=${techno}` } : undefined}
+              sonde="rangee-outil"
+            />
+          );
+        })}
+      </Liste>
     </div>
   );
 }
