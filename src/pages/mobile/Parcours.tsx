@@ -1,90 +1,166 @@
-import { Briefcase, GraduationCap, Layers } from "lucide-react";
+import { Award, Briefcase, Download, GraduationCap, Layers, MapPin } from "lucide-react";
 import { useSearchParams } from "react-router";
-import { PastilleTechno } from "../../composants/IconeTechno";
+import { IconeTechno } from "../../composants/IconeTechno";
 import { COMPETENCES } from "../../contenu/competences";
 import { EXPERIENCES, FORMATION, type ElementParcours } from "../../contenu/parcours";
-import { Segments } from "./systeme";
+import { PROFIL } from "../../contenu/profil";
+import { TECHNOS } from "../../contenu/technos";
+import { PROJETS, trouverProjet } from "../../projets";
+import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Segments, useCouche } from "./systeme";
 
 type Vue = "formation" | "experiences" | "competences";
 const VUES: Vue[] = ["formation", "experiences", "competences"];
 
 /**
- * Le parcours : trois vues qui parlent de la même personne se relaient au même
- * endroit, comme les segments de Banque App, au lieu d'occuper trois places de la
- * barre du bas. La vue choisie vit dans l'adresse : la tuile Compétences de
- * l'accueil y mène directement.
+ * Le parcours, en trois vues qui se relaient au même endroit, comme les segments
+ * de Banque App. Chaque étape tient en une rangée (quoi, où, quand, la mention à
+ * droite comme un solde) ; le détail et les projets liés montent en feuille.
+ * Les compétences se lisent par domaine ; chaque outil mène aux projets qui
+ * s'en servent.
  */
 export function ParcoursMobile() {
   const [params, setParams] = useSearchParams();
+  const [couche, ouvrir, fermer] = useCouche();
   const vue: Vue = VUES.find((v) => v === params.get("vue")) ?? "formation";
   const choisir = (v: Vue) => {
     const suite = new URLSearchParams(params);
+    suite.delete("feuille");
     if (v === "formation") suite.delete("vue");
     else suite.set("vue", v);
     setParams(suite, { replace: true });
   };
 
-  return (
-    <div className="space-y-4 pb-4" data-sonde="parcours">
-      <Segments
-        valeur={vue}
-        choisir={choisir}
-        options={[
-          { id: "formation", libelle: "Formation", icone: GraduationCap },
-          { id: "experiences", libelle: "Expériences", icone: Briefcase },
-          { id: "competences", libelle: "Compétences", icone: Layers },
-        ]}
-      />
+  const elements = vue === "experiences" ? EXPERIENCES : FORMATION;
+  const element = couche?.startsWith("etape-") ? elements[Number(couche.slice(6))] : undefined;
+  const domaine = couche?.startsWith("domaine-") ? COMPETENCES[Number(couche.slice(8))] : undefined;
 
-      {vue === "competences" ? (
-        <div className="space-y-3" data-sonde="competences">
-          {COMPETENCES.map((c) => (
-            <article key={c.titre} className="carte rounded-2xl p-3.5">
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-vert/10 text-vert">
-                  <c.icone className="size-4" />
-                </span>
-                <h3 className="text-sm font-semibold text-encre">{c.titre}</h3>
-              </div>
-              <p className="mt-2 text-[13px] leading-snug text-encre-2">{c.texte}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {c.technos.map((t) => (
-                  <PastilleTechno key={t} techno={t} />
-                ))}
-              </div>
-            </article>
+  return (
+    <>
+      <EnTete titre="Parcours" sous="Formation, expériences, compétences" actions={<BoutonRond titre="Télécharger le CV" icone={Download} href={PROFIL.cv} telecharger />} />
+      <main className="flex-1 space-y-4 px-4 pb-4 pt-1" data-sonde="parcours">
+        <Segments
+          valeur={vue}
+          choisir={choisir}
+          options={[
+            { id: "formation", libelle: "Formation", icone: GraduationCap },
+            { id: "experiences", libelle: "Expériences", icone: Briefcase },
+            { id: "competences", libelle: "Compétences", icone: Layers },
+          ]}
+        />
+
+        {vue === "competences" ? (
+          <Groupe titre={`${COMPETENCES.length} domaines`} sonde="competences">
+            {COMPETENCES.map((c, i) => {
+              const projets = PROJETS.filter((p) => p.stack.some((t) => c.technos.includes(t))).length;
+              return (
+                <Rangee
+                  key={c.titre}
+                  icone={<c.icone className="size-4" />}
+                  teinte="#0c9467"
+                  titre={c.titre}
+                  sous={`${c.technos.length} outils, ${projets} projets`}
+                  valeur={
+                    <span className="flex -space-x-1.5">
+                      {c.technos.slice(0, 3).map((t) => (
+                        <span key={t} className="grid size-6 place-items-center rounded-full border border-ligne bg-surface">
+                          <IconeTechno techno={t} taille={13} />
+                        </span>
+                      ))}
+                    </span>
+                  }
+                  cible={{ onClick: () => ouvrir(`domaine-${i}`) }}
+                  sonde="rangee-domaine"
+                />
+              );
+            })}
+          </Groupe>
+        ) : (
+          <Groupe titre={vue === "formation" ? `${FORMATION.length} diplômes` : `${EXPERIENCES.length} expériences`} sonde="etapes">
+            {elements.map((e, i) => (
+              <Rangee
+                key={e.titre + e.periode}
+                icone={vue === "formation" ? <GraduationCap className="size-4" /> : <Briefcase className="size-4" />}
+                teinte={vue === "formation" ? "#0a7fb0" : "#6d5bd0"}
+                titre={<span className="line-clamp-2">{e.titre}</span>}
+                sous={
+                  <>
+                    <span className="block truncate">{lieuCourt(e.lieu)}</span>
+                    <span className="font-mono text-[11px]">{e.periode}</span>
+                  </>
+                }
+                valeur={e.mention ? <span className="rounded-full bg-vert/10 px-2 py-0.5 text-[11px] font-medium text-vert">{e.mention.split(" · ")[0]}</span> : undefined}
+                cible={{ onClick: () => ouvrir(`etape-${i}`) }}
+                sonde="rangee-etape"
+              />
+            ))}
+          </Groupe>
+        )}
+      </main>
+
+      <Feuille ouverte={Boolean(element)} fermer={() => fermer()} titre={element?.titre ?? ""} sous={element?.periode} sonde="feuille-etape">
+        {element && <DetailEtape element={element} />}
+      </Feuille>
+
+      <Feuille ouverte={Boolean(domaine)} fermer={() => fermer()} titre={domaine?.titre ?? ""} sous={domaine?.texte} sonde="feuille-domaine">
+        {domaine && (
+          <Liste>
+            {domaine.technos.map((techno) => {
+              const nombre = PROJETS.filter((p) => p.stack.includes(techno)).length;
+              return (
+                <Rangee
+                  key={techno}
+                  icone={<IconeTechno techno={techno} taille={18} />}
+                  titre={TECHNOS[techno].nom}
+                  sous={nombre === 0 ? "Utilisée en formation" : `${nombre} projet${nombre > 1 ? "s" : ""}`}
+                  cible={nombre > 0 ? { vers: `/mobile?onglet=projets&techno=${techno}` } : undefined}
+                  sonde="rangee-outil"
+                />
+              );
+            })}
+          </Liste>
+        )}
+      </Feuille>
+    </>
+  );
+}
+
+function DetailEtape({ element }: { element: ElementParcours }) {
+  const projets = (element.projets ?? []).map(trouverProjet).filter((p) => p !== undefined);
+  return (
+    <div className="space-y-4">
+      <Liste>
+        <Rangee icone={<MapPin className="size-4" />} titre={element.lieu} />
+        {element.mention && <Rangee icone={<Award className="size-4" />} teinte="#0c9467" titre={element.mention} />}
+      </Liste>
+      {element.details && (
+        <ul className="space-y-2">
+          {element.details.map((d) => (
+            <li key={d} className="flex gap-2.5 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed text-encre-2">
+              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-vert" />
+              {d}
+            </li>
           ))}
-        </div>
-      ) : (
-        <ol className="relative ml-1 space-y-3 border-l border-ligne-forte pl-4">
-          {(vue === "formation" ? FORMATION : EXPERIENCES).map((element) => (
-            <Element key={element.titre} element={element} />
+        </ul>
+      )}
+      {projets.length > 0 && (
+        <Groupe titre="Projets menés dans ce cadre">
+          {projets.map((p) => (
+            <Rangee
+              key={p.slug}
+              icone={p.logo ? <img src={p.logo} alt="" className="size-9 rounded-xl object-cover" /> : <span className="size-4 rounded-full" style={{ background: p.couleur }} />}
+              titre={p.titre}
+              sous={<span className="line-clamp-1">{p.accroche}</span>}
+              cible={{ vers: `/mobile/projets/${p.slug}` }}
+            />
           ))}
-        </ol>
+        </Groupe>
       )}
     </div>
   );
 }
 
-function Element({ element }: { element: ElementParcours }) {
-  return (
-    <li className="relative">
-      <span className="absolute -left-[22px] top-4 size-2.5 rounded-full border-2 border-vert bg-fond" />
-      <div className="carte rounded-2xl p-3.5">
-        <p className="font-mono text-[11px] text-encre-3">{element.periode}</p>
-        <h3 className="mt-1 text-sm font-semibold leading-snug text-encre">{element.titre}</h3>
-        <p className="mt-0.5 text-[13px] text-encre-2">{element.lieu}</p>
-        {element.mention && <p className="mt-1 text-xs font-medium text-vert">{element.mention}</p>}
-        {element.details && (
-          <ul className="mt-2 space-y-1">
-            {element.details.map((detail) => (
-              <li key={detail} className="text-[13px] leading-snug text-encre-2">
-                {detail}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </li>
-  );
+/** Le lieu sans sa précision entre virgules : « ENIB, École nationale… » devient « ENIB ». */
+function lieuCourt(lieu: string) {
+  const [premier, ...reste] = lieu.split(", ");
+  return premier && premier.length <= 40 && reste.length ? premier : lieu;
 }

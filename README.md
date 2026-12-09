@@ -42,11 +42,21 @@ src/
 ## Version téléphone
 
 `/mobile` est une application à part, pensée pour le pouce, et non la version ordinateur rétrécie.
-Elle reprend l'organisation d'une application bancaire mobile : en-tête fixe avec deux boutons ronds,
-barre du bas à cinq places dont un bouton central surélevé (Me joindre, qui ouvre une feuille),
-accueil en trois étages (l'essentiel en grand, huit tuiles, des sections repliables), et une fiche
-par projet sur `/mobile/projets/<slug>`. Ses briques communes (feuille, repli, tuiles, rangées,
-segments) vivent dans `src/pages/mobile/systeme.tsx`.
+Elle reprend les codes de l'application mobile de Banque App, et porte toutes les fonctions de la
+version ordinateur :
+
+- quatre onglets en bas (Accueil, Projets, Parcours, Profil) et, au centre, Me joindre, qui fait monter
+  une feuille avec un second cran pour écrire un message ;
+- Projets : les familles en tuiles, la recherche, puis statut et technologie derrière un bouton rond ;
+- une fiche par projet sur `/mobile/projets/<slug>` : chaque onglet de la fiche ordinateur (film, images,
+  chaîne, code et extraits, feuille de route, leçons, technologies) tient derrière son symbole, l'étude
+  se lit en rangées, et la barre du bas porte l'action principale entre le projet précédent et le suivant ;
+- la page Chaîne CI/CD sur `/mobile/chaine`, la page Compétences dans Parcours, le CV dans Profil.
+
+Deux crans au plus : l'écran montre l'essentiel et son action, le secondaire monte en feuille, le rare
+s'ouvre depuis la feuille. Les feuilles vivent dans l'adresse (`?feuille=film`) : le bouton retour du
+téléphone les referme. Les briques communes (feuille, tuiles, rangées, segments, barre d'action)
+vivent dans `src/pages/mobile/systeme.tsx`.
 
 ## Ajouter un projet
 

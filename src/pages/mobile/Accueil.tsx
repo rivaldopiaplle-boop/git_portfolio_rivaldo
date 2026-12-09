@@ -1,86 +1,123 @@
-import { ArrowUpRight, ChevronRight, FileText, GraduationCap, Layers, Monitor, MousePointerClick, Star } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowUpRight, BookOpen, Download, FileText, Globe, Layers, Route, Share2, Workflow } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { BadgeStatut } from "../../composants/BadgeStatut";
-import { IconeTechno } from "../../composants/IconeTechno";
+import { EtatRoute } from "../../composants/Blocs";
 import { Logo } from "../../composants/Logo";
-import { FORMATION } from "../../contenu/parcours";
 import { PROFIL } from "../../contenu/profil";
-import { demoPrincipale, PHARES, PROJETS } from "../../projets";
-import { CATEGORIES, ORDRE_CATEGORIES } from "../../projets/categories";
+import { demoPrincipale, PHARES, PROJETS, trouverProjet } from "../../projets";
 import type { Projet } from "../../projets/types";
-import type { IdOnglet } from "../Mobile";
-import { Liste, Rangee, Repli, Tuile, Tuiles } from "./systeme";
+import { useMobile } from "./contexte";
+import { BoutonRond, EnTete, Feuille, Groupe, Liste, Rangee, Surtitre, Tuile, Tuiles, useCouche } from "./systeme";
 
 /**
- * L'accueil, en trois strates, et c'est l'ordre qui compte (comme l'accueil de Banque App) :
+ * L'accueil, allégé : quatre étages courts, rien d'ouvert d'office.
  *
- * 1. **L'essentiel**, seul, en grand : ce que je cherche et pour quand. C'est ce
- *    qu'un recruteur vient vérifier, rien ne passe au-dessus.
- * 2. **Les raccourcis**, en symboles : huit entrées dans la hauteur de trois liens.
- * 3. **Le reste replié** : les projets phares, ouverts d'office, chacun à un toucher.
+ * 1. L'essentiel, seul, en grand : ce que je cherche et pour quand, et trois
+ *    chiffres qui mènent chacun quelque part.
+ * 2. Une rangée de quatre symboles : les pages de la version ordinateur qui
+ *    n'ont pas d'onglet (la chaîne, les compétences, le CV) et les projets en ligne.
+ * 3. Par où commencer : trois façons d'évaluer ce travail, avec leur durée.
+ * 4. Les projets phares en cartes qui défilent du pouce, et ce qui arrive
+ *    derrière une rangée.
+ *
+ * Les familles de projets ont quitté l'accueil : elles vivent en tête de l'onglet
+ * Projets, là où elles filtrent.
  */
-export function AccueilMobile({ aller }: { aller: (id: IdOnglet, extra?: Record<string, string>) => void }) {
+export function AccueilMobile() {
+  const { aller, partager } = useMobile();
+  const navigate = useNavigate();
+  const [couche, ouvrir, fermer] = useCouche();
   const enLigne = PROJETS.filter((p) => p.statut === "en-ligne").length;
+  const nombreTechnos = new Set(PROJETS.flatMap((p) => p.stack)).size;
+  const demo = trouverProjet("rivdinde")?.demos?.[0];
+  const aVenir = PHARES.flatMap((projet) => (projet.feuilleDeRoute ?? []).slice(0, 3).map((etape) => ({ projet, etape })));
 
   return (
-    <div className="space-y-4 pb-4">
-      {/* 1. L'essentiel */}
-      <section className="sombre carte relative overflow-hidden rounded-2xl p-4" data-sonde="essentiel">
-        <div className="grille pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <Logo taille={40} />
-            <p className="min-w-0 flex-1 text-xs text-encre-3">Ce que je cherche</p>
+    <>
+      <EnTete
+        titre={`${PROFIL.prenom} ${PROFIL.nom}`}
+        sous={PROFIL.titre}
+        actions={
+          <>
+            <BoutonRond titre="Télécharger le CV" icone={Download} href={PROFIL.cv} telecharger />
+            <BoutonRond titre="Partager" icone={Share2} onClick={partager} />
+          </>
+        }
+      />
+      <main className="flex-1 space-y-5 px-4 pb-4 pt-1">
+        {/* 1. L'essentiel */}
+        <section className="sombre relative overflow-hidden rounded-2xl bg-[#0e1119] p-4" data-sonde="essentiel">
+          <div className="grille pointer-events-none absolute inset-0 opacity-50" />
+          <div className="relative">
+            <div className="flex items-center gap-3">
+              <Logo taille={36} />
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-encre-3">Recherche</p>
+            </div>
+            <p className="mt-3 text-[22px] font-bold leading-tight tracking-tight text-encre">{PROFIL.recherche}</p>
+            <p className="mt-1 flex items-center gap-2 text-sm text-vert">
+              <span className="size-1.5 animate-pulsation rounded-full bg-vert text-vert/40" />
+              {PROFIL.disponibilite}
+            </p>
+            <div className="mt-4 grid grid-cols-3 divide-x divide-ligne border-t border-ligne pt-3">
+              <Chiffre valeur={PROJETS.length} libelle="projets" onClick={() => aller("projets")} />
+              <Chiffre valeur={enLigne} libelle="en ligne" onClick={() => aller("projets", { statut: "en-ligne" })} />
+              <Chiffre valeur={nombreTechnos} libelle="technologies" onClick={() => aller("parcours", { vue: "competences" })} />
+            </div>
           </div>
-          <p className="mt-3 text-[22px] font-bold leading-tight tracking-tight text-encre">{PROFIL.recherche}</p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-vert">
-            <span className="size-1.5 animate-pulsation rounded-full bg-vert text-vert/40" />
-            {PROFIL.disponibilite}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-medium text-encre-2">
-              {PROFIL.niveau}, {PROFIL.ecole}
-            </span>
-            <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-medium text-encre-2">{PROFIL.ville}</span>
-          </div>
-          <div className="mt-4 grid grid-cols-3 divide-x divide-ligne border-t border-ligne pt-3">
-            <Chiffre valeur={PROJETS.length} libelle="projets" onClick={() => aller("projets")} />
-            <Chiffre valeur={enLigne} libelle="à essayer" onClick={() => aller("projets", { filtre: "en-ligne" })} />
-            <Chiffre valeur={FORMATION.length} libelle="diplômes" onClick={() => aller("parcours")} />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 2. Les raccourcis */}
-      <Tuiles>
-        {ORDRE_CATEGORIES.map((id) => (
-          <Tuile
-            key={id}
-            icone={CATEGORIES[id].icone}
-            libelle={CATEGORIES[id].court}
-            compte={PROJETS.filter((p) => p.categorie === id).length}
-            onClick={() => aller("projets", { famille: id })}
-          />
-        ))}
-        <Tuile icone={MousePointerClick} libelle="À essayer" compte={enLigne} onClick={() => aller("projets", { filtre: "en-ligne" })} />
-        <Tuile icone={GraduationCap} libelle="Parcours" onClick={() => aller("parcours")} />
-        <Tuile icone={Layers} libelle="Compétences" onClick={() => aller("parcours", { vue: "competences" })} />
-        <Tuile icone={FileText} libelle="CV" href={PROFIL.cv} telecharger />
-      </Tuiles>
+        {/* 2. Les raccourcis */}
+        <Tuiles>
+          <Tuile icone={Globe} libelle="En ligne" compte={enLigne} onClick={() => aller("projets", { statut: "en-ligne" })} sonde="tuile-en-ligne" />
+          <Tuile icone={Workflow} libelle="Chaîne CI/CD" onClick={() => navigate("/mobile/chaine")} sonde="tuile-chaine" />
+          <Tuile icone={Layers} libelle="Compétences" onClick={() => aller("parcours", { vue: "competences" })} />
+          <Tuile icone={FileText} libelle="CV" href={PROFIL.cv} telecharger />
+        </Tuiles>
 
-      {/* 3. Le reste, replié */}
-      <Repli titre="Projets phares" sous="À ouvrir directement sur le téléphone" icone={Star} ouvertParDefaut sonde="phares">
-        <div className="space-y-3">
-          {PHARES.map((projet) => (
-            <CartePhare key={projet.slug} projet={projet} />
+        {/* 3. Par où commencer */}
+        <Groupe titre="Par où commencer" sonde="commencer">
+          <Rangee icone={<Workflow className="size-4" />} teinte="#0c9467" titre="Voir une chaîne CI/CD s'exécuter" sous="Les workflows réels, étage par étage" valeur={<Duree texte="1 min" />} cible={{ vers: "/mobile/chaine" }} />
+          {demo && <Rangee icone={<Globe className="size-4" />} teinte="#0a7fb0" titre="Ouvrir une plateforme en ligne" sous="Sans créer de compte : identifiants fournis" valeur={<Duree texte="2 min" />} cible={{ href: demo.url, externe: true }} />}
+          <Rangee icone={<BookOpen className="size-4" />} teinte="#6d5bd0" titre="Lire une étude de cas" sous="Banque App : le problème, les choix, la suite" valeur={<Duree texte="5 min" />} cible={{ vers: "/mobile/projets/banque" }} />
+        </Groupe>
+
+        {/* 4. Les projets phares, puis ce qui arrive */}
+        <section>
+          <div className="mb-2 flex items-end justify-between px-1">
+            <Surtitre>Projets phares</Surtitre>
+            <button type="button" onClick={() => aller("projets")} className="text-xs font-medium text-vert">
+              Tous les projets
+            </button>
+          </div>
+          <div className="bords-fondus -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1" data-sonde="phares">
+            {PHARES.map((projet) => (
+              <CartePhare key={projet.slug} projet={projet} />
+            ))}
+          </div>
+        </section>
+
+        {aVenir.length > 0 && (
+          <Liste>
+            <Rangee icone={<Route className="size-4" />} teinte="#6d5bd0" titre="Ce qui arrive" sous="Les feuilles de route des projets phares" valeur={<span className="text-xs font-medium text-encre-3">{aVenir.length}</span>} cible={{ onClick: () => ouvrir("a-venir") }} sonde="ce-qui-arrive" />
+          </Liste>
+        )}
+      </main>
+
+      <Feuille ouverte={couche === "a-venir"} fermer={() => fermer()} titre="Ce qui arrive" sous="Les plateformes continuent : la suite, dans l'ordre" sonde="feuille-a-venir">
+        <Liste>
+          {aVenir.map(({ projet, etape }) => (
+            <Rangee
+              key={projet.slug + etape.titre}
+              icone={projet.logo ? <img src={projet.logo} alt="" className="size-9 rounded-xl object-cover" /> : undefined}
+              titre={etape.titre}
+              sous={projet.titre}
+              valeur={<EtatRoute etat={etape.etat} />}
+              cible={{ vers: `/mobile/projets/${projet.slug}?feuille=route` }}
+            />
           ))}
-        </div>
-      </Repli>
-
-      <Liste>
-        <Rangee icone={<Monitor className="size-4" />} titre="Version ordinateur" sous="Chaîne CI/CD rejouée, compétences, études de cas" cible={{ vers: "/" }} />
-      </Liste>
-    </div>
+        </Liste>
+      </Feuille>
+    </>
   );
 }
 
@@ -93,40 +130,35 @@ function Chiffre({ valeur, libelle, onClick }: { valeur: number; libelle: string
   );
 }
 
+function Duree({ texte }: { texte: string }) {
+  return <span className="rounded-full bg-surface-3 px-2 py-0.5 font-mono text-[10.5px] font-medium text-encre-2">{texte}</span>;
+}
+
+/** Une carte phare, étroite, qui défile : le nom, l'état, la phrase, et les deux gestes. */
 function CartePhare({ projet }: { projet: Projet }) {
   const demo = demoPrincipale(projet, true);
   return (
-    <article className="rounded-xl border border-ligne bg-surface-2 p-3">
+    <article className="carte flex w-[82%] shrink-0 snap-start flex-col rounded-2xl p-3.5" data-sonde="carte-phare">
       <div className="flex items-center gap-3">
-        {projet.logo ? (
-          <img src={projet.logo} alt="" className="size-10 rounded-xl border border-ligne object-cover" />
-        ) : (
-          <span className="size-10 rounded-xl" style={{ background: projet.couleur }} />
-        )}
+        {projet.logo ? <img src={projet.logo} alt="" className="size-10 rounded-xl border border-ligne object-cover" /> : <span className="size-10 rounded-xl" style={{ background: projet.couleur }} />}
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold text-encre">{projet.titre}</h3>
           <BadgeStatut statut={projet.statut} className="mt-0.5" />
         </div>
       </div>
-      <p className="mt-2.5 text-[13px] leading-relaxed text-encre-2">{projet.accroche}</p>
-      <div className="mt-2.5 flex items-center gap-2.5">
-        {projet.stack.slice(0, 7).map((techno) => (
-          <IconeTechno key={techno} techno={techno} taille={15} />
-        ))}
-      </div>
+      <p className="mt-2.5 line-clamp-3 flex-1 text-[13px] leading-relaxed text-encre-2">{projet.accroche}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {demo ? (
-          <a href={demo.url} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl bg-encre px-3 py-2.5 text-sm font-medium text-surface">
-            {demo.support === "mobile" ? "L'application" : "Ouvrir"} <ArrowUpRight className="size-4" />
+          <a href={demo.url} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-vert px-2 py-2.5 text-[13px] font-semibold text-white">
+            Voir en ligne <ArrowUpRight className="size-3.5 shrink-0" />
           </a>
         ) : (
           <span />
         )}
         <Link to={`/mobile/projets/${projet.slug}`} className="flex items-center justify-center gap-1.5 rounded-xl border border-ligne-forte bg-surface px-3 py-2.5 text-sm font-medium text-encre">
-          La fiche <ChevronRight className="size-4" />
+          La fiche
         </Link>
       </div>
-      {demo?.detail && <p className="mt-2 text-xs leading-snug text-encre-3">{demo.detail}</p>}
     </article>
   );
 }

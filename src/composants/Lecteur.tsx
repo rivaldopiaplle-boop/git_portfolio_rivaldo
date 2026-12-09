@@ -10,7 +10,7 @@ import type { Film } from "../projets/types";
  * et la bande passante de l'hébergement n'est consommée que par ceux qui
  * regardent vraiment.
  */
-export function Lecteur({ film }: { film: Film }) {
+export function Lecteur({ film, tactile = false }: { film: Film; tactile?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [encours, setEncours] = useState<number | null>(null);
 
@@ -49,7 +49,7 @@ export function Lecteur({ film }: { film: Film }) {
         {film.chapitres?.length ? (
           <>
             <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-encre-3">
-              {film.chapitres.length} chapitres, cliquez pour y aller
+              {film.chapitres.length} chapitres, {tactile ? "touchez" : "cliquez"} pour y aller
             </p>
             {/*
               La liste défile dans son propre cadre.
