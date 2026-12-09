@@ -35,8 +35,18 @@ src/
 │   ├── competences.ts       domaines de compétences
 │   └── technos.ts           technologies et logos officiels
 ├── composants/coquille/     barre latérale, barre haute, panneau droit, contact
-└── pages/                   tableau de bord, projets, fiche, chaîne, parcours, compétences, CV
+├── pages/                   tableau de bord, projets, fiche, chaîne, parcours, compétences, CV
+└── pages/mobile/            la version téléphone, servie sur /mobile
 ```
+
+## Version téléphone
+
+`/mobile` est une application à part, pensée pour le pouce, et non la version ordinateur rétrécie.
+Elle reprend l'organisation d'une application bancaire mobile : en-tête fixe avec deux boutons ronds,
+barre du bas à cinq places dont un bouton central surélevé (Me joindre, qui ouvre une feuille),
+accueil en trois étages (l'essentiel en grand, huit tuiles, des sections repliables), et une fiche
+par projet sur `/mobile/projets/<slug>`. Ses briques communes (feuille, repli, tuiles, rangées,
+segments) vivent dans `src/pages/mobile/systeme.tsx`.
 
 ## Ajouter un projet
 
