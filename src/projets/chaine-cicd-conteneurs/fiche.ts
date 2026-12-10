@@ -175,7 +175,7 @@ if (refus !== 400) throw new Error(\`Le serveur a répondu \${refus} au lieu de 
   film: {
     src: "/videos/chaine-cicd.mp4",
     affiche: "/videos/chaine-cicd.webp",
-    duree: "2 min 20, commenté à la voix",
+    duree: "2 min 12, commenté à la voix",
     legende:
       "L'application, puis la chaîne qui la met en ligne : la sonde de santé en JSON, la liste des exécutions, et une exécution ouverte où l'on voit les six étages s'enchaîner jusqu'au déploiement de l'image du commit vérifié.",
     chapitres: [

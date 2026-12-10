@@ -124,7 +124,7 @@ const fiche: Projet = {
   film: {
     src: "/videos/rivdinde.mp4",
     affiche: "/videos/rivdinde.webp",
-    duree: "1 min 41, commenté à la voix",
+    duree: "1 min 39, commenté à la voix",
     legende:
       "Le catalogue et ses deux rythmes de livraison, les comptes d'essai par métier, puis l'espace vendeur avec son tableau de bord. Le paiement partagé entre les boutiques et la pile technique, qui n'ont pas d'écran, sont annoncés comme tels.",
     chapitres: [

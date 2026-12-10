@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { BadgeEvolution, BadgeStatut } from "../composants/BadgeStatut";
+import { sansGras, TexteGras } from "../composants/TexteGras";
 import { BlocQr } from "../composants/BlocQr";
 import { EtatRoute, TitreBloc } from "../composants/Blocs";
 import { Compteur } from "../composants/Compteur";
@@ -134,7 +135,9 @@ export default function FicheProjet() {
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-3 font-mono text-xs text-encre-2">{i + 1}</span>
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-encre">{etape.titre}</p>
-                        <p className="mt-0.5 text-sm text-encre-2">{etape.detail}</p>
+                        <p className="mt-0.5 text-sm text-encre-2">
+                          <TexteGras texte={etape.detail} />
+                        </p>
                       </div>
                       <EtatRoute etat={etape.etat} />
                     </li>
@@ -148,8 +151,10 @@ export default function FicheProjet() {
                 {projet.lecons.map((lecon) => (
                   <div key={lecon.titre} className="carte rounded-2xl p-5">
                     <Lightbulb className="size-5" style={{ color: projet.couleur }} />
-                    <h3 className="mt-3 font-semibold tracking-tight text-encre">{lecon.titre}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-encre-2">{lecon.texte}</p>
+                    <h3 className="mt-3 font-semibold tracking-tight text-encre">{sansGras(lecon.titre)}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-encre-2">
+                      <TexteGras texte={lecon.texte} />
+                    </p>
                   </div>
                 ))}
               </div>
@@ -192,7 +197,9 @@ function OngletApercu({ projet, ouvrirImage, voirGalerie }: { projet: Projet; ou
 
       <div className="carte rounded-2xl p-5">
         <TitreBloc titre="En bref" />
-        <p className="text-pretty leading-relaxed text-encre-2">{projet.resume}</p>
+        <p className="text-pretty leading-relaxed text-encre-2">
+          <TexteGras texte={projet.resume} />
+        </p>
       </div>
 
       {projet.probleme && projet.solution && (
@@ -205,7 +212,9 @@ function OngletApercu({ projet, ouvrirImage, voirGalerie }: { projet: Projet; ou
               <p className="text-sm font-semibold" style={{ color: bloc.teinte }}>
                 {bloc.titre}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-encre-2">{bloc.texte}</p>
+              <p className="mt-2 text-sm leading-relaxed text-encre-2">
+                <TexteGras texte={bloc.texte} />
+              </p>
             </div>
           ))}
         </div>
@@ -218,7 +227,7 @@ function OngletApercu({ projet, ouvrirImage, voirGalerie }: { projet: Projet; ou
             {projet.role.map((ligne) => (
               <li key={ligne} className="flex gap-2.5 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed text-encre-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-vert" />
-                {ligne}
+                <TexteGras texte={ligne} />
               </li>
             ))}
           </ul>
@@ -232,8 +241,12 @@ function OngletApercu({ projet, ouvrirImage, voirGalerie }: { projet: Projet; ou
               {String(i + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold tracking-tight text-encre">{section.titre}</h2>
-              {section.texte && <p className="mt-1 text-sm leading-relaxed text-encre-2">{section.texte}</p>}
+              <h2 className="text-lg font-semibold tracking-tight text-encre">{sansGras(section.titre)}</h2>
+              {section.texte && (
+                <p className="mt-1 text-sm leading-relaxed text-encre-2">
+                  <TexteGras texte={section.texte} />
+                </p>
+              )}
             </div>
           </div>
           {section.points && (
@@ -241,7 +254,7 @@ function OngletApercu({ projet, ouvrirImage, voirGalerie }: { projet: Projet; ou
               {section.points.map((point) => (
                 <li key={point} className="flex gap-3 py-2.5 text-sm leading-relaxed text-encre-2">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: projet.couleur }} />
-                  {point}
+                  <TexteGras texte={point} />
                 </li>
               ))}
             </ul>
@@ -333,7 +346,11 @@ function Extrait({ fichier, langage, code, commentaire }: { fichier: string; lan
           {copie ? "Copié" : "Copier"}
         </button>
       </div>
-      {commentaire && <figcaption className="border-b border-ligne px-4 py-2.5 text-sm text-encre-2">{commentaire}</figcaption>}
+      {commentaire && (
+        <figcaption className="border-b border-ligne px-4 py-2.5 text-sm text-encre-2">
+          <TexteGras texte={commentaire} />
+        </figcaption>
+      )}
       <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-encre">
         <code>{code}</code>
       </pre>

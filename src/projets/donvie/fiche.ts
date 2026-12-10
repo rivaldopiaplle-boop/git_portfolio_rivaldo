@@ -91,7 +91,7 @@ const fiche: Projet = {
   film: {
     src: "/videos/donvie.mp4",
     affiche: "/videos/donvie.webp",
-    duree: "3 min 40, commenté à la voix",
+    duree: "3 min 15, commenté à la voix",
     legende:
       "Le parcours complet de l'application, filmé sur l'adresse publique : la carte des collectes de l'EFS, la recherche d'une ville, les filtres, le détail d'un lieu avec son temps de trajet, le compte de découverte, le calcul du prochain don, les alertes, les rendez-vous, le parrainage, l'assistant, puis la réponse brute de l'API et la chaîne qui la vérifie.",
     chapitres: [

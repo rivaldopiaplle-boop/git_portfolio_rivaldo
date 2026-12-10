@@ -50,8 +50,9 @@ Elle porte toutes les fonctions de la version ordinateur :
   le message écrit sur place ;
 - Projets : les familles en tuiles, la recherche, puis statut et technologie dans une feuille de filtres ;
 - une fiche par projet sur `/mobile/projets/<slug>`, page poussée avec son retour : l'action principale
-  (En ligne, Code ou Film) est dans la barre du haut, le film, les images, les leçons et la feuille de
-  route se lisent sur place, et le projet précédent et le suivant attendent en fin de page ;
+  (En ligne, Code ou Film) est dans la barre du haut, le film s'ouvre en plein écran d'un toucher, avec
+  le son et en paysage quand il l'est, les images, les leçons et la feuille de route se lisent sur place,
+  et le projet précédent et le suivant attendent en fin de page ;
 - l'étude de cas et le code ont leur page : `/mobile/projets/<slug>/etude` et `/mobile/projets/<slug>/code` ;
 - la page Chaîne CI/CD sur `/mobile/chaine`, la page Compétences dans Parcours, le CV dans Profil.
 

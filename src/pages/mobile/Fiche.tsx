@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { BadgeEvolution, BadgeStatut } from "../../composants/BadgeStatut";
 import { EtatRoute } from "../../composants/Blocs";
 import { IconeTechno } from "../../composants/IconeTechno";
-import { Lecteur } from "../../composants/Lecteur";
+import { sansGras, TexteGras } from "../../composants/TexteGras";
 import { CouvertureProjet } from "../../composants/VisuelProjet";
 import { Visionneuse } from "../../composants/Visionneuse";
 import { TECHNOS } from "../../contenu/technos";
@@ -13,6 +13,7 @@ import { demoPrincipale, PROJETS, trouverProjet } from "../../projets";
 import { CATEGORIES, STATUTS } from "../../projets/categories";
 import type { Extrait, Projet } from "../../projets/types";
 import { copier, useMobile } from "./contexte";
+import { FilmMobile } from "./Film";
 import { BoutonRetour, BoutonRond, CLASSE_COMPACT, Groupe, Liste, MenuAncre, Rangee, Repli, Surtitre, useCouche } from "./systeme";
 
 type Partie = "etude" | "code";
@@ -25,8 +26,8 @@ type Partie = "etude" | "code";
  *   (En ligne, Code ou Film) et Partager. C'est là qu'on la cherche, comme le
  *   bouton Code d'un dépôt GitHub ou le lien Source d'une page de projet.
  * - La page se lit de haut en bas, tout sur place : le résumé se déplie, le film
- *   se lance, les images défilent en bande, les leçons et la feuille de route se
- *   déplient.
+ *   s'ouvre en plein écran d'un toucher, les images défilent en bande, les
+ *   leçons et la feuille de route se déplient.
  * - Ce qui se lit longtemps a sa propre page : l'étude de cas, le code. On y
  *   entre par une rangée, on en revient par la flèche.
  * - En fin de page, le projet précédent et le suivant, comme un article mène au
@@ -178,9 +179,9 @@ function CorpsFiche({ projet, ancre }: { projet: Projet; ancre: string }) {
       {films.length > 0 && (
         <section id="film" className="scroll-mt-20" data-sonde="film">
           <EnTeteSection titre="Démonstration filmée" sous={films.map((f) => f.duree).join(", ")} />
-          <div className="space-y-5">
-            {films.map((film) => (
-              <Lecteur key={film.src} film={film} tactile />
+          <div className="space-y-6">
+            {films.map((film, rang) => (
+              <FilmMobile key={film.src} film={film} rang={rang} />
             ))}
           </div>
         </section>
@@ -350,7 +351,7 @@ function ActionHaut({ projet }: { projet: Projet }) {
   }
   if (projet.film) {
     return (
-      <button type="button" onClick={() => document.getElementById("film")?.scrollIntoView({ behavior: "smooth", block: "start" })} className={CLASSE_COMPACT} data-sonde="action-principale">
+      <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-sonde="lancer-film"]')?.click()} className={CLASSE_COMPACT} data-sonde="action-principale">
         <MonitorPlay className="size-4" /> Film
       </button>
     );
@@ -532,23 +533,4 @@ function Encadre({ titre, texte, teinte }: { titre: string; texte: string; teint
   );
 }
 
-const sansGras = (texte: string) => texte.replaceAll("**", "");
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
-
-/** Les fiches marquent l'important entre doubles astérisques : on le met en gras plutôt que d'afficher les signes. */
-function TexteGras({ texte }: { texte: string }) {
-  const morceaux = texte.split(/\*\*(.+?)\*\*/g);
-  return (
-    <span>
-      {morceaux.map((m, i) =>
-        i % 2 ? (
-          <strong key={i} className="font-semibold text-encre">
-            {m}
-          </strong>
-        ) : (
-          m
-        ),
-      )}
-    </span>
-  );
-}

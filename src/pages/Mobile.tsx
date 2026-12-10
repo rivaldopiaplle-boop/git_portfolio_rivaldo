@@ -82,7 +82,7 @@ export default function Mobile() {
 
   const partager = useCallback(async () => {
     const adresse = new URL(window.location.href);
-    adresse.searchParams.delete("feuille");
+    for (const couche of ["feuille", "image", "film"]) adresse.searchParams.delete(couche);
     adresse.hash = "";
     try {
       if (navigator.share) await navigator.share({ title: `${PROFIL.prenom} ${PROFIL.nom}, portfolio`, url: adresse.toString() });

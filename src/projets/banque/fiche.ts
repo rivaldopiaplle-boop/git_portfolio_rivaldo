@@ -135,7 +135,7 @@ const fiche: Projet = {
   film: {
     src: "/videos/banque.mp4",
     affiche: "/videos/banque.webp",
-    duree: "5 min 22, commenté à la voix",
+    duree: "5 min 13, commenté à la voix",
     legende:
       "Le parcours complet, sur l'adresse publique : l'espace d'une cliente écran par écran, puis le simulateur de réseau monétique. Un retrait de soixante euros y est transmis et accepté, un retrait de quatre mille euros refusé avec son motif, une carte inconnue refusée aussi, et l'on revient sur le compte pour voir le solde avoir bougé de soixante euros.",
     chapitres: [

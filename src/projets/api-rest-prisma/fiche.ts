@@ -191,7 +191,7 @@ assert.equal(modification.status, 200);`,
   film: {
     src: "/videos/api-rest.mp4",
     affiche: "/videos/api-rest.webp",
-    duree: "3 min 17, commenté par une voix de synthèse",
+    duree: "2 min 35, commenté par une voix de synthèse",
     legende:
       "L'API appelée sans clé, qui refuse même la lecture ; la sonde de santé, seule adresse ouverte ; l'administration qui lit côté serveur pour que la clé ne passe jamais par le navigateur ; l'assistant Mistral dont la réponse est validée comme une saisie humaine ; puis le code de la route, le schéma Prisma et la chaîne d'intégration.",
     chapitres: [
