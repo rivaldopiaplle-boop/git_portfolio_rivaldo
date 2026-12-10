@@ -1,14 +1,14 @@
-import { ChevronRight, Globe, LayoutGrid, MonitorPlay, Play, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Globe, LayoutGrid, MonitorPlay, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { BadgeStatut } from "../../composants/BadgeStatut";
 import { IconeTechno } from "../../composants/IconeTechno";
 import { TECHNOS, type Techno } from "../../contenu/technos";
 import { cx } from "../../outils";
-import { PROJETS } from "../../projets";
+import { PHARES, PROJETS } from "../../projets";
 import { compter, correspond, technosFrequentes, type Filtres } from "../../projets/catalogue";
 import { CATEGORIES, ORDRE_CATEGORIES, ORDRE_STATUTS, STATUTS } from "../../projets/categories";
 import type { Categorie, Projet, Statut } from "../../projets/types";
+import { Affiches } from "./Affiches";
 import { BoutonRond, CLASSE_PRINCIPAL, CLASSE_SECONDAIRE, EnTete, Feuille, Puce, Surtitre, Tuile, Tuiles, useCouche } from "./systeme";
 
 /**
@@ -119,9 +119,7 @@ export function ProjetsMobile() {
           </div>
         )}
 
-        {!filtres.categorie && finsPoses === 0 && !texte && <BandeUne />}
-
-        <Bilan projets={resultats} />
+        {!filtres.categorie && finsPoses === 0 && !texte && <AlaUne />}
 
         {resultats.length === 0 ? (
           <div className="carte grid place-items-center rounded-2xl px-6 py-12 text-center" data-sonde="aucun-projet">
@@ -182,71 +180,19 @@ export function ProjetsMobile() {
 }
 
 /**
- * Bloc AF-5 : les projets filmés, en grandes cartes qui défilent du pouce, comme la bande des images d'une fiche.
- * La bande ne se montre que sans filtre ni recherche : qui veut tout voir vite garde la liste, intacte, juste dessous.
- * L'image d'attente du film est montrée entière (DonVie est filmé en portrait) ; toucher une carte ouvre la fiche
- * sur son film.
+ * Bloc AF-6 (D-940) : en tête de liste, les affiches des projets phares puis des projets filmés, sans filtre ni
+ * recherche ; qui veut tout voir vite garde la liste, intacte, juste dessous.
  */
-function BandeUne() {
-  const filmes = PROJETS.filter((p) => p.film);
-  if (filmes.length < 2) return null;
+function AlaUne() {
+  const vus = new Set(PHARES.map((p) => p.slug));
+  const projets = [...PHARES, ...PROJETS.filter((p) => p.film && !vus.has(p.slug))];
   return (
-    <section data-sonde="bande-une">
-      <div className="mb-2 flex items-end justify-between px-1">
-        <Surtitre>À la une · {filmes.length} films</Surtitre>
-        <span className="text-[11px] text-encre-3">Faites défiler</span>
+    <section data-sonde="a-la-une">
+      <div className="mb-2 px-1">
+        <Surtitre>À la une · {projets.length}</Surtitre>
       </div>
-      <div className="bords-fondus -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1" data-sonde="bande-une-defile">
-        {filmes.map((projet) => (
-          <Link
-            key={projet.slug}
-            to={`/mobile/projets/${projet.slug}#film`}
-            className="carte block w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl transition active:scale-[0.99]"
-            data-sonde="carte-une"
-          >
-            <div className="relative aspect-video bg-[#0e1116]">
-              <img src={projet.film!.affiche} alt="" loading="lazy" className="size-full object-contain" />
-              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">
-                <Play className="size-3 fill-current" />
-                {projet.film!.duree.split(",")[0]}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 p-3">
-              {projet.logo ? (
-                <img src={projet.logo} alt="" className="size-9 shrink-0 rounded-lg border border-ligne object-cover" />
-              ) : (
-                <span className="size-9 shrink-0 rounded-lg" style={{ background: projet.couleur }} />
-              )}
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold text-encre">{projet.titre}</h3>
-                <BadgeStatut statut={projet.statut} className="mt-0.5" />
-              </div>
-              <ChevronRight className="size-4 shrink-0 text-encre-3" />
-            </div>
-          </Link>
-        ))}
-      </div>
+      <Affiches projets={projets} sonde="affiches-projets" />
     </section>
-  );
-}
-
-/** Le bilan de la sélection, comme le panneau de la version ordinateur : combien, en ligne, d'images. */
-function Bilan({ projets }: { projets: Projet[] }) {
-  const enLigne = projets.filter((p) => p.statut === "en-ligne").length;
-  const images = projets.reduce((total, p) => total + (p.galerie?.length ?? 0), 0);
-  return (
-    <div className="grid grid-cols-3 gap-2" data-sonde="bilan">
-      {[
-        [projets.length, projets.length > 1 ? "projets" : "projet"],
-        [enLigne, "en ligne"],
-        [images, "images"],
-      ].map(([valeur, libelle]) => (
-        <div key={libelle} className="carte rounded-xl px-3 py-2">
-          <p className="text-lg font-bold tabular-nums text-encre">{valeur}</p>
-          <p className="text-[11px] text-encre-3">{libelle}</p>
-        </div>
-      ))}
-    </div>
   );
 }
 

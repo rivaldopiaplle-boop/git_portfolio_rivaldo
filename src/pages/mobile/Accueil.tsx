@@ -1,11 +1,10 @@
-import { ArrowUpRight, BookOpen, ChevronRight, Download, FileText, Globe, Layers, Route, Share2, Workflow } from "lucide-react";
+import { BookOpen, ChevronRight, Download, FileText, Globe, Layers, Route, Share2, Workflow } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-import { BadgeStatut } from "../../composants/BadgeStatut";
 import { EtatRoute } from "../../composants/Blocs";
 import { Logo } from "../../composants/Logo";
 import { PROFIL } from "../../contenu/profil";
-import { demoPrincipale, PHARES, PROJETS, trouverProjet } from "../../projets";
-import type { Projet } from "../../projets/types";
+import { PHARES, PROJETS, trouverProjet } from "../../projets";
+import { Affiches } from "./Affiches";
 import { useMobile } from "./contexte";
 import { BoutonRond, EnTete, Groupe, Liste, Rangee, RangeeDepliable, Surtitre, Tuile, Tuiles } from "./systeme";
 
@@ -88,11 +87,7 @@ export function AccueilMobile() {
               Tous les projets
             </button>
           </div>
-          <div className="bords-fondus -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1" data-sonde="phares">
-            {PHARES.map((projet) => (
-              <CartePhare key={projet.slug} projet={projet} />
-            ))}
-          </div>
+          <Affiches projets={PHARES} gestes sonde="phares" />
         </section>
 
         {aVenir.length > 0 && (
@@ -132,33 +127,4 @@ function Chiffre({ valeur, libelle, onClick }: { valeur: number; libelle: string
 
 function Duree({ texte }: { texte: string }) {
   return <span className="rounded-full bg-surface-3 px-2 py-0.5 font-mono text-[10.5px] font-medium text-encre-2">{texte}</span>;
-}
-
-/** Une carte phare, étroite, qui défile : le nom, l'état, la phrase, et les deux gestes. */
-function CartePhare({ projet }: { projet: Projet }) {
-  const demo = demoPrincipale(projet, true);
-  return (
-    <article className="carte flex w-[82%] shrink-0 snap-start flex-col rounded-2xl p-3.5" data-sonde="carte-phare">
-      <div className="flex items-center gap-3">
-        {projet.logo ? <img src={projet.logo} alt="" className="size-10 rounded-xl border border-ligne object-cover" /> : <span className="size-10 rounded-xl" style={{ background: projet.couleur }} />}
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-encre">{projet.titre}</h3>
-          <BadgeStatut statut={projet.statut} className="mt-0.5" />
-        </div>
-      </div>
-      <p className="mt-2.5 line-clamp-3 flex-1 text-[13px] leading-relaxed text-encre-2">{projet.accroche}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {demo ? (
-          <a href={demo.url} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-vert px-2 py-2.5 text-[13px] font-semibold text-white">
-            Voir en ligne <ArrowUpRight className="size-3.5 shrink-0" />
-          </a>
-        ) : (
-          <span />
-        )}
-        <Link to={`/mobile/projets/${projet.slug}`} className="flex items-center justify-center gap-1.5 rounded-xl border border-ligne-forte bg-surface px-3 py-2.5 text-sm font-medium text-encre">
-          La fiche
-        </Link>
-      </div>
-    </article>
-  );
 }
