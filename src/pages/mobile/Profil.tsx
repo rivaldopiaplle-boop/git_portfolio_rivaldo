@@ -1,4 +1,5 @@
 import { CalendarClock, FileText, Languages, MapPin, Monitor, School, Send, Share2, Sparkles, Target } from "lucide-react";
+import { useNavigate } from "react-router";
 import { Logo } from "../../composants/Logo";
 import { ATOUTS } from "../../contenu/parcours";
 import { PROFIL } from "../../contenu/profil";
@@ -13,6 +14,7 @@ import { BoutonRond, EnTete, Groupe, Liste, Rangee, Tuile, Tuiles } from "./syst
  */
 export function ProfilMobile() {
   const { joindre, partager } = useMobile();
+  const navigate = useNavigate();
   return (
     <>
       <EnTete titre="Profil" sous={`${PROFIL.niveau} à l'${PROFIL.ecole}, ${PROFIL.ville}`} actions={<BoutonRond titre="Partager" icone={Share2} onClick={partager} />} />
@@ -46,7 +48,7 @@ export function ProfilMobile() {
           <Tuile icone={Send} libelle="Écrire" onClick={() => joindre(true)} sonde="geste-ecrire" />
           {PROFIL.linkedin && <Tuile icone={SymboleLinkedin} libelle="LinkedIn" href={PROFIL.linkedin} externe />}
           <Tuile icone={SymboleGithub} libelle="GitHub" href={PROFIL.github} externe />
-          <Tuile icone={FileText} libelle="CV" href={PROFIL.cv} telecharger />
+          <Tuile icone={FileText} libelle="CV" onClick={() => navigate("/mobile/cv")} sonde="tuile-cv" />
         </Tuiles>
 
         <Groupe titre="En bref">

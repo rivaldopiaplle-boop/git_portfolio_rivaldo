@@ -69,7 +69,7 @@ export function AccueilMobile() {
           <Tuile icone={Globe} libelle="En ligne" compte={enLigne} onClick={() => aller("projets", { statut: "en-ligne" })} sonde="tuile-en-ligne" />
           <Tuile icone={Workflow} libelle="Chaîne CI/CD" onClick={() => navigate("/mobile/chaine")} sonde="tuile-chaine" />
           <Tuile icone={Layers} libelle="Compétences" onClick={() => aller("parcours", { vue: "competences" })} />
-          <Tuile icone={FileText} libelle="CV" href={PROFIL.cv} telecharger />
+          <Tuile icone={FileText} libelle="CV" onClick={() => navigate("/mobile/cv")} sonde="tuile-cv" />
         </Tuiles>
 
         {/* 3. Par où commencer */}

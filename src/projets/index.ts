@@ -28,11 +28,15 @@ export function trouverProjet(slug: string | undefined) {
 /**
  * La démo à proposer en premier. Sur un téléphone, la version mobile du projet
  * quand elle existe : ouvrir un site de bureau sur un écran de poche, c'est
- * montrer le projet sous son plus mauvais jour.
+ * montrer le projet sous son plus mauvais jour. Sur ordinateur, le site web,
+ * sinon l'application mobile (elle s'y ouvre aussi). Bloc AI-7 : une démo sans
+ * support (maquettes Figma) n'est pas un site qui tourne ; elle passait avant
+ * l'application de DonVie, et « Voir en ligne » ouvrait le Figma.
  */
 export function demoPrincipale(projet: Projet, telephone: boolean) {
   const demos = projet.demos ?? [];
-  return (telephone && demos.find((d) => d.support === "mobile")) || demos.find((d) => d.support !== "mobile") || demos[0];
+  const site = (support: "web" | "mobile") => demos.find((d) => d.support === support);
+  return (telephone ? site("mobile") || site("web") : site("web") || site("mobile")) || demos[0];
 }
 
 /** Ce qu'un visiteur peut ouvrir ou regarder sur un projet. Jamais vide. */

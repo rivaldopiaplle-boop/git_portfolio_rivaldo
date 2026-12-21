@@ -7,6 +7,7 @@ import { cx, retenirVueMobile, useTitre } from "../outils";
 import { AccueilMobile } from "./mobile/Accueil";
 import { ChaineMobile } from "./mobile/Chaine";
 import { ContactMobile } from "./mobile/Contact";
+import { CvMobile } from "./mobile/Cv";
 import { FournisseurMobile, ONGLETS, type Ecran, type OutilsMobile } from "./mobile/contexte";
 import { FicheMobile } from "./mobile/Fiche";
 import { ParcoursMobile } from "./mobile/Parcours";
@@ -50,8 +51,9 @@ export default function Mobile() {
 
   const [, fiche, partie] = location.pathname.match(/^\/mobile\/projets\/([^/]+)(?:\/(etude|code))?/) ?? [];
   const chaine = location.pathname === "/mobile/chaine";
+  const cv = location.pathname === "/mobile/cv";
   const ecran = ecranDe(params.get("onglet"));
-  const onglet: Ecran = fiche || chaine ? "projets" : ecran;
+  const onglet: Ecran = fiche || chaine ? "projets" : cv ? "profil" : ecran;
 
   const aller = useCallback(
     (id: Ecran, extra: Record<string, string> = {}) => {
@@ -118,6 +120,8 @@ export default function Mobile() {
             <FicheMobile slug={fiche} partie={partie as "etude" | "code" | undefined} retour={retour} />
           ) : chaine ? (
             <ChaineMobile retour={retour} />
+          ) : cv ? (
+            <CvMobile retour={retour} />
           ) : (
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={ecran} className="flex flex-1 flex-col" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
