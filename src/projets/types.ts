@@ -71,6 +71,12 @@ export interface Film {
   legende: string;
   /** Les chapitres : le visiteur saute à ce qui l'intéresse. */
   chapitres?: { instant: number; titre: string }[];
+  /**
+   * « portrait » pour un film filmé en hauteur, au format téléphone : il garde
+   * une colonne étroite à côté des chapitres. Par défaut, le film est en
+   * largeur et prend toute la largeur de la fiche, chapitres en dessous.
+   */
+  format?: "portrait";
 }
 
 export interface SectionEtude {

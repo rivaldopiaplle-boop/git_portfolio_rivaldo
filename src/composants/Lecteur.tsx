@@ -9,6 +9,11 @@ import type { Film } from "../projets/types";
  * (`preload="none"` et l'affiche en attente) : une page de projet reste légère,
  * et la bande passante de l'hébergement n'est consommée que par ceux qui
  * regardent vraiment.
+ *
+ * Un film en largeur filme un écran d'ordinateur plein de détails : dans une
+ * colonne de 22 rem il tombait à 352 pixels, une vignette. Il prend donc toute
+ * la largeur, et la légende et les chapitres passent dessous, côte à côte.
+ * Seul un film en hauteur garde sa colonne étroite à côté des chapitres.
  */
 export function Lecteur({ film }: { film: Film }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -23,7 +28,13 @@ export function Lecteur({ film }: { film: Film }) {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]">
+    <div
+      className={
+        film.format === "portrait"
+          ? "grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]"
+          : "grid gap-5"
+      }
+    >
       <figure className="m-0">
         <video
           ref={video}
@@ -44,11 +55,19 @@ export function Lecteur({ film }: { film: Film }) {
         </figcaption>
       </figure>
 
-      <div>
+      <div
+        className={
+          film.format === "portrait" ? "" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        }
+      >
         <p className="text-sm text-encre-2">{film.legende}</p>
         {film.chapitres?.length ? (
-          <>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-encre-3">
+          <div>
+            <p
+              className={`text-xs font-semibold uppercase tracking-wide text-encre-3 ${
+                film.format === "portrait" ? "mt-4" : ""
+              }`}
+            >
               {film.chapitres.length} chapitres, cliquez pour y aller
             </p>
             {/*
@@ -75,7 +94,7 @@ export function Lecteur({ film }: { film: Film }) {
               </li>
               ))}
             </ol>
-          </>
+          </div>
         ) : null}
       </div>
     </div>

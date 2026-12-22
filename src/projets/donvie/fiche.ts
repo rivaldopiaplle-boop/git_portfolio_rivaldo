@@ -90,6 +90,7 @@ const fiche: Projet = {
   ],
   film: {
     src: "/videos/donvie.mp4",
+    format: "portrait",
     affiche: "/videos/donvie.webp",
     duree: "3 min 15, commenté à la voix",
     legende:
