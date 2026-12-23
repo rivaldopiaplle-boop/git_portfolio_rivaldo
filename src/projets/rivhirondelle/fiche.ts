@@ -18,8 +18,8 @@ const fiche: Projet = {
   chiffres: [
     { valeur: 0, suffixe: " h", libelle: "de préavis aujourd'hui : l'alerte et la perte sont simultanées" },
     { valeur: 6, suffixe: " h", libelle: "de préavis visé, assez pour déplacer un technicien" },
-    { valeur: 3, libelle: "familles d'apprentissage travaillées sur un seul domaine" },
-    { valeur: 300, libelle: "fois plus cher qu'une visite pour rien : un épisode subi" },
+    { valeur: 3, libelle: "familles d'apprentissage prévues sur un seul domaine" },
+    { valeur: 260, libelle: "fois plus cher, environ, qu'une visite pour rien : un épisode subi (21 000 euros contre 80)" },
   ],
   probleme:
     "Un seuil ne prévient de rien : il constate. Et la tentation est de régler le problème en classant, panne ou pas panne, ce qui redonne exactement le projet de détection de faux billets que j'ai déjà fait. Le vrai besoin n'est pas une étiquette, c'est une trajectoire et une date : dans combien d'heures cette courbe croise-t-elle le seuil, et avec quelle incertitude.",

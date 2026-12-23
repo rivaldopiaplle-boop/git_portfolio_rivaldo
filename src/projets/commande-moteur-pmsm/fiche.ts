@@ -138,7 +138,7 @@ SocketCanMock::CanFrame frame;   // consigne de vitesse ou de couple`,
       src: regulation,
       alt: "La commande du projet régule la vitesse, et le schéma-blocs est dessiné depuis son propre fichier",
       legende:
-        "Le coup de consigne, celui qu'on fait sur un vrai banc : on demande brutalement une autre vitesse et l'atelier juge la réponse. Ici, dépassement de neuf pour cent, stabilisé en trente-cinq centièmes de seconde, erreur résiduelle d'un tour par minute. À gauche, les trois correcteurs du schéma, dont les gains sont lus et écrits dans la commande compilée. Au-dessus des courbes, l'état vital de l'entraînement.",
+        "Le coup de consigne, celui qu'on fait sur un vrai banc : on demande brutalement une autre vitesse et l'atelier juge la réponse. Ici, frein serré à 6 mN·m : dépassement de quatorze pour cent, stabilisé en quarante-six centièmes de seconde, erreur résiduelle d'un tour par minute. À gauche, les trois correcteurs du schéma, dont les gains sont lus et écrits dans la commande compilée. Au-dessus des courbes, l'état vital de l'entraînement.",
       format: "ecran",
     },
     {
