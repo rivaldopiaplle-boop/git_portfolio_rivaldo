@@ -20,42 +20,42 @@ const fiche: Projet = {
   stack: ["typescript", "react", "vite", "tailwind", "vercel"],
   couverture: {
     src: mesure,
-    alt: "Un niveau engendré, son chemin de solveur et la comparaison des deux méthodes",
+    alt: "Un niveau engendré et le banc d'essais, cinq réglages mesurés",
     format: "ecran",
   },
   galerie: [
     {
       src: mesure,
-      alt: "Les deux méthodes mesurées",
+      alt: "Le banc d'essais, cinq réglages mesurés sur cent tirages",
       legende:
-        "Cent tirages par méthode, sans garantie, et on compte ceux qui se terminent : 100 pour cent pour l'approche constructive, 98 pour celle par contraintes. La première borne ses trous par la hauteur du saut, la seconde varie davantage et échoue plus souvent",
+        "Cinq réglages, chacun mesuré sur cent tirages sans garantie : 100 pour cent de jouables par règles, 97 par contraintes, 44 quand le saut tombe à deux cases, 82 après la recherche. Le banc classe par la note de la recherche et non par la seule jouabilité : le témoin plat, jouable à 100 pour cent mais ennuyeux, ne gagne pas",
       format: "ecran",
     },
     {
       src: recherche,
       alt: "La recherche de réglages, et ce qu'elle a essayé",
       legende:
-        "Quarante et une évaluations, chacune une simulation du jeu sur trente tirages. Partie de 96 pour cent de jouables et 0,59 de variété, elle rend 89 pour cent et 0,68 : elle descend jusqu'au seuil exigé pour acheter de la variété. Le tableau montre ce qu'elle a changé, réglage par réglage, avant qu'on l'adopte",
+        "Quarante et une évaluations, chacune une simulation du jeu sur trente tirages. Partie du saut réduit à deux cases, où la méthode par contraintes ne rend plus que 44 pour cent de jouables, elle trouve un réglage à 90 pour cent sur trente tirages, et 82 pour cent revérifié sur cent. Le tableau montre ce qu'elle a changé, réglage par réglage, avant qu'on l'adopte",
       format: "ecran",
     },
     {
       src: chemin,
       alt: "Le chemin trouvé par le solveur",
       legende:
-        "Le solveur explore les états atteignables avec exactement la physique du jeu, et trace le chemin qu'il a trouvé. Ici 729 états explorés. Un solveur plus généreux que le jeu garantirait des niveaux où le joueur reste bloqué",
+        "Le solveur explore les états atteignables avec exactement la physique du jeu, et trace le chemin qu'il a trouvé : sur le niveau de départ, 484 états explorés et un chemin de 46 pas, que la partie jouée au clavier suit jusqu'au drapeau. Un solveur plus généreux que le jeu garantirait des niveaux où le joueur reste bloqué",
       format: "ecran",
     },
     {
       src: impossible,
       alt: "Un niveau impossible, garantie coupée",
       legende:
-        "La garantie se coupe : le premier tirage est rendu tel quel. À difficulté maximale, un niveau infranchissable finit par sortir, et l'atelier le dit avec le nombre d'états explorés en vain",
+        "La garantie se coupe : le premier tirage est rendu tel quel. Avec un saut de deux cases, un niveau infranchissable finit par sortir, et l'atelier le dit avec le nombre d'états explorés en vain, ici 46",
       format: "ecran",
     },
   ],
   chiffres: [
     { valeur: 100, suffixe: " %", libelle: "de niveaux jouables, approche constructive, sur 100 tirages" },
-    { valeur: 96, suffixe: " %", libelle: "par contraintes : plus varié, et plus souvent faux" },
+    { valeur: 97, suffixe: " %", libelle: "par contraintes : plus varié, et plus souvent faux" },
     { valeur: 44, suffixe: " %", libelle: "ce qu'il reste de jouable quand on baisse le saut de 4 cases à 2" },
     { valeur: 41, libelle: "réglages évalués par simulation, à chaque recherche automatique" },
     { valeur: 0, libelle: "image téléchargée : le décor est dessiné au trait" },
@@ -71,7 +71,7 @@ const fiche: Projet = {
         "Au seul critère de jouabilité, le meilleur générateur est celui qui pose du sol plat : cent pour cent jouable, et parfaitement ennuyeux. Il fallait donc un second axe.",
       points: [
         "La **variété** est l'entropie des profils de colonnes, rapportée à l'entropie maximale : un niveau d'un seul profil vaut zéro, un niveau qui les utilise tous également vaut un",
-        "Mesuré sur cent tirages : l'approche par règles donne **100 pour cent de jouables pour une variété de 0,44**, celle par contraintes **98 pour cent pour 0,59**",
+        "Mesuré sur cent tirages : l'approche par règles donne **100 pour cent de jouables pour une variété de 0,43**, celle par contraintes **97 pour cent pour 0,59**",
         "Le banc d'essais les place sur deux axes, et le choix d'un réglage se défend alors au lieu de se décréter",
       ],
     },
@@ -83,7 +83,7 @@ const fiche: Projet = {
         "**Le jeu** : le personnage monte de tant de cases par saut",
         "**Le solveur** : il explore les états atteignables avec cette même physique, donc sa preuve suit",
         "**Le générateur par contraintes** : deux colonnes dont les sols diffèrent de plus que le saut ne peuvent pas se suivre. Les règles d'adjacence changent avec le saut",
-        "Mesure du passage de quatre cases à deux, méthode par contraintes : **96 pour cent de jouables et 0,59 de variété deviennent 44 pour cent et 0,51**. Un seul nombre, et le générateur ne tient plus",
+        "Mesure du passage de quatre cases à deux, méthode par contraintes : **97 pour cent de jouables et 0,59 de variété deviennent 44 pour cent et 0,51**. Un seul nombre, et le générateur ne tient plus",
       ],
     },
     {
@@ -95,7 +95,7 @@ const fiche: Projet = {
         "Donc pas de dérivée, donc pas de descente de gradient. Et quatre réglages à dix valeurs feraient dix mille évaluations, donc pas d'exhaustif",
         "Reste une **recherche à voisinage qui se resserre**, ce que la littérature du jeu appelle la génération procédurale par recherche : quarante et une évaluations, et l'amplitude des mutations décroît à mesure",
         "Elle maximise la variété et **pénalise** le manque de jouabilité sous le seuil exigé. Faire la moyenne des deux aurait laissé gagner un générateur injouable mais spectaculaire",
-        "Elle trie sur trente tirages et **republie sur cent** : 90 pour cent sur trente deviennent 89 sur cent, donc sous le seuil demandé. L'écart est affiché, parce que c'est le prix de la vitesse",
+        "Elle trie sur trente tirages et **republie sur cent** : depuis le saut de deux cases, 90 pour cent et 0,54 de variété sur trente deviennent 82 pour cent et 0,53 sur cent, donc sous le seuil demandé. L'écart est affiché, parce que c'est le prix de la vitesse",
       ],
     },
     {
@@ -132,7 +132,7 @@ const fiche: Projet = {
       points: [
         "L'effondrement produisait des plateformes d'une seule case, et le niveau ressemblait à une pluie de cubes au lieu d'un décor",
         "Elles sont prolongées sur deux ou trois colonnes, après l'effondrement : les contraintes décident de l'ossature, pas de la lisibilité",
-        "Effet mesuré : le taux de niveaux jouables de cette méthode est passé de 96 à 98 pour cent",
+        "Effet mesuré sur cent tirages, réglages de départ : 97 pour cent de jouables avec ou sans lissage, et la variété perd deux centièmes, de 0,61 à 0,59. Le lissage achète la lisibilité, pas la jouabilité",
       ],
     },
   ],
@@ -151,6 +151,45 @@ const fiche: Projet = {
     },
   ],
   depots: [{ libelle: "RivArche", url: null, visibilite: "prive", detail: "Le dossier `src/ateliers/niveaux`" }],
+  film: {
+    src: "/videos/rivcastor.mp4",
+    affiche: "/videos/rivcastor.webp",
+    duree: "4 min 53, commenté à la voix",
+    legende:
+      "L'atelier en ligne : un niveau engendré, joué au clavier jusqu'au drapeau puis prouvé par un solveur qui partage la physique du jeu ; les deux générateurs mesurés sur cent tirages et sur deux axes, jouable et varié ; le témoin plat qui montre pourquoi une seule mesure se truque ; le saut réduit à deux cases qui casse la voie par contraintes ; la recherche de réglages qui la répare en partie, avec l'écart entre trente et cent tirages affiché ; le banc d'essais et la méthode.",
+    chapitres: [
+      { instant: 0, titre: "Engendrer, prouver, jouer" },
+      { instant: 9, titre: "Le vrai sujet" },
+      { instant: 21, titre: "D'où ça vient" },
+      { instant: 34, titre: "Je joue" },
+      { instant: 42, titre: "Arrivé" },
+      { instant: 52, titre: "Le chemin du solveur" },
+      { instant: 62, titre: "Une seule physique" },
+      { instant: 73, titre: "Cent tirages" },
+      { instant: 81, titre: "La variété" },
+      { instant: 92, titre: "Le témoin naïf" },
+      { instant: 102, titre: "Jouable, et ennuyeux" },
+      { instant: 112, titre: "Par contraintes" },
+      { instant: 123, titre: "Des règles qui viennent du saut" },
+      { instant: 132, titre: "Plus variée, moins sûre" },
+      { instant: 143, titre: "Jouable contre varié" },
+      { instant: 152, titre: "Le saut passe à deux" },
+      { instant: 162, titre: "Il ne tient plus" },
+      { instant: 170, titre: "Un niveau impossible" },
+      { instant: 180, titre: "La garantie" },
+      { instant: 188, titre: "Aucune formule" },
+      { instant: 199, titre: "La recherche" },
+      { instant: 208, titre: "Un voisinage qui se resserre" },
+      { instant: 218, titre: "Quarante et un essais" },
+      { instant: 227, titre: "Revérifié sur cent" },
+      { instant: 238, titre: "Ce qu'elle a changé" },
+      { instant: 247, titre: "Adopter" },
+      { instant: 256, titre: "Le banc d'essais" },
+      { instant: 267, titre: "La méthode" },
+      { instant: 277, titre: "Un lissage déclaré" },
+      { instant: 286, titre: "À vous" },
+    ],
+  },
 };
 
 export default fiche;

@@ -50,7 +50,7 @@ const fiche: Projet = {
       src: epreuve,
       alt: "Le modèle mis à l'épreuve",
       legende:
-        "Décaler la photo de seize pixels ne remplace pas le résultat : il se dédouble, et l'écart se mesure. Ici 19,6 pour cent, affiché en clair. Deux images presque identiques, posées côte à côte, laisseraient croire que l'épreuve n'a rien fait",
+        "Décaler la photo de seize pixels, puis remettre la sortie en face avant de comparer : 2,4 pour cent. Comparées pixel à pixel sans les remettre en face, les deux sorties affichaient 16,1 : ce chiffre mesurait le décalage, pas le réseau. L'écran garde les deux, le second comme témoin",
       format: "ecran",
     },
     {
@@ -89,7 +89,7 @@ const fiche: Projet = {
         "La cascade essaie la carte graphique, puis le processeur avec tous ses fils, puis le processeur avec un seul. Trois défauts l'ont façonnée, et tous ont été vus à l'écran avant d'être compris.",
       points: [
         "Créer les deux sessions en parallèle déclenche `multiple calls to initWasm` : elles sont créées l'une après l'autre",
-        "Un fil de travail de type module empêche le moteur multi-fils de démarrer, sans jamais lever d'erreur : le fil est classique",
+        "Le moteur multi-fils lance ses fils d'aide depuis l'adresse de son propre fichier. Fondu dans le fil de l'atelier, ce fichier n'en a plus : les fils d'aide ne répondaient jamais, et l'atelier retombait sur un seul fil après quinze secondes. Ses deux fichiers sont donc servis tels quels : **quatre fils, quatre secondes par rendu au lieu de quatorze**",
         "Un moteur déjà initialisé refuse de l'être une seconde fois dans le même fil, et l'essai suivant reste bloqué pour toujours : chaque barreau repart d'un **fil neuf**",
         "Et surtout : un navigateur peut ouvrir les deux modèles puis rester bloqué sur la première inférence. Chaque moteur passe donc une **vraie passe d'essai de soixante-quatre pixels**, bornée dans le temps",
       ],

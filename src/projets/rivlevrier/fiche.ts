@@ -1,4 +1,5 @@
 import type { Projet } from "../types";
+import carte from "./carte.webp";
 import endroits from "./endroits.webp";
 import methode from "./methode.webp";
 import rate from "./rate.webp";
@@ -24,6 +25,13 @@ const fiche: Projet = {
     format: "ecran",
   },
   galerie: [
+    {
+      src: carte,
+      alt: "La piste vue d'en haut, toute la séance rejouée",
+      legende:
+        "La boucle retrouvée sans aucune position enregistrée, et toute la séance rejouée trente fois plus vite : chaque point est une position, verte sur la route, rouge en dehors. La voiture est hors de la route 25 pour cent du temps, et la ligne sous la carte dit où elle est à chaque instant",
+      format: "ecran",
+    },
     {
       src: rate,
       alt: "Le pilote ordinaire face à un virage à droite",
@@ -116,13 +124,14 @@ const fiche: Projet = {
     {
       titre: "La piste vue d'en haut",
       texte:
-        "Aucune position n'a été enregistrée. La boucle a été retrouvée à partir des seules images de la caméra, et la voiture y avance pendant la lecture.",
+        "Aucune position n'a été enregistrée. La boucle a été retrouvée à partir des images de la caméra et de la commande des roues, et la voiture y avance pendant la lecture, sur la route ou en dehors.",
       points: [
         "Chaque quart de seconde est résumé en une petite image de 8 par 8, puis comparé à un tour modèle : la voiture est placée là où la piste ressemble le plus à ce qu'elle voit, en n'avançant que dans le bon sens",
         "**69 tours** retrouvés sur 24 minutes, et 2,7 pour cent des instants où la voiture est déclarée perdue plutôt que placée au hasard",
-        "La forme de la boucle vient du glissement de la scène, mesuré sur 43 tours propres. Les tours pairs et impairs donnent la même forme à 0,10 près, contre 0,23 pour des profils mélangés au hasard",
-        "La place dans le tour, refaite avec un second tour modèle, tombe à **5 pour cent d'un tour** près, contre 15 pour un témoin naïf qui suppose une vitesse constante",
-        "L'écart de la voiture sur la largeur de la route n'est **pas mesuré** : trois méthodes ont échoué sur des images de 64 pixels. La voiture est dessinée au milieu, et l'écran le dit",
+        "Le chemin vient de la commande : une roue arrêtée, la voiture pivote ; les deux roues, elle va tout droit. Moyenné sur 43 tours propres, il se referme de lui-même à **2 pour cent** d'un tour près, contre 7 avec les mêmes morceaux mélangés. La première carte, tirée du glissement de l'image, faisait 15, pire que le hasard",
+        "Sa place en travers de la route est lue dans les couleurs du bas de l'image : la voiture est **hors de la route 25 pour cent du temps**, toujours aux mêmes endroits d'un tour à l'autre (corrélation 0,84, contre 0,19 au hasard). Jugée à l'œil sur 93 images tirées au hasard, la mesure est juste 81 fois sur 100, contre 61 pour un témoin qui la croit toujours sur la route",
+        "La boucle n'a **pas de virage à droite**, et l'écran dit pourquoi : la roue droite n'est arrêtée que 0,7 pour cent du temps, contre 60 pour la gauche. Là où la route tourne à droite, la voiture coupe ou sort ; la forme de la route à ces endroits n'est pas mesurée",
+        "La place dans le tour, refaite avec un second tour modèle, tombe à **5 pour cent d'un tour** près, contre 15 pour un témoin naïf qui suppose une vitesse constante. La largeur de la route reste un dessin, et la distance au-delà du bord n'est pas mesurée",
       ],
     },
   ],
