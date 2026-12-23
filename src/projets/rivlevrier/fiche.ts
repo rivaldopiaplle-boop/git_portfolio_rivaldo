@@ -113,6 +113,18 @@ const fiche: Projet = {
         "La grille de 4 par 4 part maintenant entière dans la dernière couche. Cela coûte trois mille poids, et c'est ce qui a rendu la pondération efficace",
       ],
     },
+    {
+      titre: "La piste vue d'en haut",
+      texte:
+        "Aucune position n'a été enregistrée. La boucle a été retrouvée à partir des seules images de la caméra, et la voiture y avance pendant la lecture.",
+      points: [
+        "Chaque quart de seconde est résumé en une petite image de 8 par 8, puis comparé à un tour modèle : la voiture est placée là où la piste ressemble le plus à ce qu'elle voit, en n'avançant que dans le bon sens",
+        "**69 tours** retrouvés sur 24 minutes, et 2,7 pour cent des instants où la voiture est déclarée perdue plutôt que placée au hasard",
+        "La forme de la boucle vient du glissement de la scène, mesuré sur 43 tours propres. Les tours pairs et impairs donnent la même forme à 0,10 près, contre 0,23 pour des profils mélangés au hasard",
+        "La place dans le tour, refaite avec un second tour modèle, tombe à **5 pour cent d'un tour** près, contre 15 pour un témoin naïf qui suppose une vitesse constante",
+        "L'écart de la voiture sur la largeur de la route n'est **pas mesuré** : trois méthodes ont échoué sur des images de 64 pixels. La voiture est dessinée au milieu, et l'écran le dit",
+      ],
+    },
   ],
   lecons: [
     {
@@ -139,6 +151,46 @@ const fiche: Projet = {
       detail: "le film, les trois pilotes et leurs mesures, dans le navigateur",
     },
   ],
+  film: {
+    src: "/videos/rivlevrier.mp4",
+    affiche: "/videos/rivlevrier.webp",
+    duree: "5 min 13, commenté à la voix",
+    legende:
+      "L'atelier en ligne : la vraie piste retrouvée à partir des seules images, avec ses tours, ses arrêts et ce qui n'est pas mesuré ; le film et les trois commandes ; la justesse flatteuse du pilote ordinaire, qui ne trouve aucun des 22 virages à droite ; la réparation qui marche et celle qui échoue, avec leur prix ; la lumière qui défait la réparation ; les endroits décisifs pendant la lecture, et la méthode jusqu'au plafond mesuré.",
+    chapitres: [
+      { instant: 0, titre: "Une voiture filme sa piste" },
+      { instant: 9, titre: "Le vrai sujet" },
+      { instant: 18, titre: "D'où ça vient" },
+      { instant: 30, titre: "La piste vue d'en haut" },
+      { instant: 41, titre: "La voiture à sa place" },
+      { instant: 49, titre: "Toute la séance" },
+      { instant: 59, titre: "Les arrêts, en rouge" },
+      { instant: 69, titre: "Une boucle se mesure" },
+      { instant: 81, titre: "Le contrôle et ses témoins" },
+      { instant: 89, titre: "Ce qui n'est pas mesuré" },
+      { instant: 101, titre: "Des images jamais apprises" },
+      { instant: 110, titre: "Trois commandes, et la vraie" },
+      { instant: 120, titre: "Le ruban du film" },
+      { instant: 129, titre: "Une justesse flatteuse" },
+      { instant: 138, titre: "Le chiffre qui ne flatte pas" },
+      { instant: 148, titre: "Zéro sur vingt-deux" },
+      { instant: 160, titre: "Le moment raté" },
+      { instant: 170, titre: "Le pilote pesé" },
+      { instant: 181, titre: "Le prix de la réparation" },
+      { instant: 193, titre: "Il braque à droite" },
+      { instant: 199, titre: "Le pilote miroir" },
+      { instant: 211, titre: "Le miroir échoue" },
+      { instant: 221, titre: "Une pièce plus sombre" },
+      { instant: 231, titre: "Plus claire" },
+      { instant: 241, titre: "Le banc d'essais" },
+      { instant: 249, titre: "Les endroits décisifs" },
+      { instant: 260, titre: "Pendant la lecture" },
+      { instant: 268, titre: "Chercher le plafond" },
+      { instant: 280, titre: "Trois cents millisecondes" },
+      { instant: 292, titre: "Une place qui ne s'efface pas" },
+      { instant: 304, titre: "À vous" },
+    ],
+  },
 };
 
 export default fiche;
