@@ -10,7 +10,7 @@ const fiche: Projet = {
   slug: "serveur-http-sockets-cpp",
   ordre: 38,
   titre: "Serveur HTTP écrit sur les sockets",
-  accroche: "Des datagrammes UDP au serveur HTTP multi-clients qui sert pages, formulaires et WebSocket, sans aucune bibliothèque web. Mis en image Docker et vérifié par 18 tests en HTTP et une charge k6.",
+  accroche: "Des datagrammes UDP au serveur HTTP multi-clients qui sert pages, formulaires et WebSocket, sans aucune bibliothèque web. Mis en image Docker et vérifié par 23 tests en HTTP et une charge k6.",
   resume:
     "Progression en C++ sur l'API des sockets : échanges UDP puis TCP, en texte et en binaire, client HTTP, puis un serveur HTTP qui lit lui-même les en-têtes, sert des fichiers, traite des formulaires GET et POST et ouvre une connexion WebSocket. C'est ce qui rend lisible tout le reste : derrière une requête d'API, il y a une socket et un protocole texte. À la reprise : une image Docker, des tests en curl, une mesure de charge, et une faille de chemin trouvée puis corrigée.",
   categorie: "devops",
@@ -21,7 +21,7 @@ const fiche: Projet = {
   stack: ["cpp", "linux", "docker", "k6"],
   chiffres: [
     { valeur: 6, libelle: "paliers, de l'UDP au WebSocket" },
-    { valeur: 18, libelle: "vérifications en HTTP, WebSocket compris" },
+    { valeur: 23, libelle: "vérifications en HTTP, WebSocket compris" },
     { valeur: 20, libelle: "clients simultanés sous k6, p95 sous 100 ms" },
   ],
   probleme:
@@ -45,7 +45,7 @@ const fiche: Projet = {
       texte: "Un serveur qui ne tourne que sur le poste de son auteur ne prouve rien.",
       points: [
         "Image Docker en deux étapes : compilation par GCC 14, puis une image sans compilateur, lancée par un utilisateur sans privilège",
-        "18 vérifications en curl : types des fichiers, listing, 404, POST texte et binaire, poignée de main WebSocket contrôlée avec l'exemple de la RFC 6455, connexion persistante, 20 clients simultanés",
+        "23 vérifications en curl : types des fichiers, listing et ses liens, 404, POST texte et binaire, poignée de main WebSocket contrôlée avec l'exemple de la RFC 6455, connexion persistante, 20 clients simultanés",
         "Charge k6 : 20 utilisateurs virtuels, et des seuils sur le taux d'échec et le 95e centile",
         "make : construire, lancer, tester et mettre sous charge en une commande",
       ],
@@ -69,6 +69,7 @@ const fiche: Projet = {
         "GET /../../etc/passwd renvoyait le fichier des comptes du système, et /../serveur le binaire lui-même",
         "Toute requête qui remonte l'arborescence est désormais refusée en 400, et deux tests le vérifient",
         "Le correctif est marqué dans le code comme ajout de la reprise, distinct des exercices",
+        "Un second défaut, trouvé en préparant le film : demandé sans barre finale, /SubDir listait des liens relatifs, et page.html menait à /page.html, en 404. Les liens partent maintenant de la racine, et un test le vérifie",
       ],
     },
     {
@@ -78,6 +79,7 @@ const fiche: Projet = {
       points: [
         "Le dépôt est privé parce qu'il mêle du code fourni par le cours : la page de l'exécution répondrait 404 à un visiteur, et un lien mort vaut moins qu'un lien absent",
         "Ce qui est montrable l'est ailleurs sur cette fiche : les extraits de code, la galerie des étages, et l'atelier en ligne",
+        "Le 23 décembre 2026, après la correction des liens du listing, elle est repassée verte : 23 vérifications, puis 9 760 requêtes sous k6 sans un échec, 95e centile à 42 ms pour un seuil exigé de 200 ms",
       ],
     },
     {
@@ -142,6 +144,44 @@ verifier "la poignée de main répond 101"   "$(echo "$entetes" | head -1 | cut 
 verifier "Sec-WebSocket-Accept est conforme à la RFC 6455"   "$(echo "$entetes" | grep -i '^Sec-WebSocket-Accept:' | cut -d' ' -f2)" "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="`,
     },
   ],
+  film: {
+    src: "/videos/serveur-http.mp4",
+    affiche: "/videos/serveur-http.webp",
+    duree: "6 min 48, commenté à la voix",
+    legende:
+      "L'atelier en ligne, servi par le serveur qu'il explique : un fichier et ses octets sur le fil, un dossier listé et un lien suivi, le 404, la remontée d'arborescence refusée en 400 ; un texte compté octet par octet, « été » qui en fait cinq, des entiers bruts ; la poignée de main WebSocket et les deux ordres de lecture ; un programme lancé par fork, dup2 et exec, dont le numéro change à chaque requête ; l'échange UDP ; vingt clients à la fois ; puis les étages hors de l'atelier. L'adresse IP du poste qui filme est masquée à l'écran.",
+    chapitres: [
+      { instant: 0, titre: "Un serveur sur des sockets" },
+      { instant: 14, titre: "D'où ça vient" },
+      { instant: 31, titre: "L'atelier" },
+      { instant: 47, titre: "Un fichier" },
+      { instant: 58, titre: "Sur le fil" },
+      { instant: 73, titre: "Les décisions" },
+      { instant: 87, titre: "Un dossier" },
+      { instant: 98, titre: "Suivre un lien" },
+      { instant: 108, titre: "Le 404" },
+      { instant: 124, titre: "La faille" },
+      { instant: 140, titre: "Refusé en 400" },
+      { instant: 155, titre: "Compter les octets" },
+      { instant: 169, titre: "Trois lettres, cinq octets" },
+      { instant: 184, titre: "Des entiers bruts" },
+      { instant: 201, titre: "La poignée de main" },
+      { instant: 219, titre: "Parler quand on veut" },
+      { instant: 230, titre: "Le sens des octets" },
+      { instant: 248, titre: "Fermer" },
+      { instant: 254, titre: "Lancer un programme" },
+      { instant: 272, titre: "Un processus par requête" },
+      { instant: 284, titre: "Le corps lu" },
+      { instant: 298, titre: "Un échange UDP" },
+      { instant: 316, titre: "Les temps" },
+      { instant: 323, titre: "Vingt clients" },
+      { instant: 336, titre: "Tout jouer" },
+      { instant: 349, titre: "Les étages" },
+      { instant: 359, titre: "Votre requête" },
+      { instant: 373, titre: "Vérifiable" },
+      { instant: 396, titre: "À vous" },
+    ],
+  },
   demos: [
     {
       libelle: "Le serveur, en ligne, avec ses cinq étages",
