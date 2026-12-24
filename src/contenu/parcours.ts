@@ -35,7 +35,7 @@ export const FORMATION: ElementParcours[] = [
   {
     periode: "2020-2021",
     titre: "Baccalauréat scientifique, série C",
-    lieu: "Lycée bilingue de Toungue 2, Bafoussam, Cameroun",
+    lieu: "Lycée bilingue de Tougang 2, Bafoussam, Cameroun",
     mention: "Bien · 15,13 / 20",
   },
 ];

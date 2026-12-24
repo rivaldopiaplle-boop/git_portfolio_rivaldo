@@ -129,6 +129,7 @@ const fiche: Projet = {
         "**Fait** : trois écrans, un par métier. Le technicien trie les alertes, lit la courbe du meuble et acquitte ; le responsable qualité lit le registre du mois et l'exporte ; le responsable du parc voit le mur des magasins",
         "**Fait** : la démonstration en ligne. Le visiteur choisit une panne parmi trois, coupure de courant, dégivrage bloqué ou agent muet, et la plateforme doit la nommer : il cause la panne, il ne règle pas l'affichage",
         "**Fait** : un script rejouable met tout en ligne depuis la description du dépôt : la base, la file, les deux services et leurs variables, sans jamais afficher un secret",
+        "**Fait** : la garde, passée à la main avant de dire le projet fini. Aucun secret dans l'historique ; Django et deux paquets de l'interface mis à jour pour quatre failles graves ; pip retiré des images ; une politique de contenu posée et éprouvée dans Chrome, page par page. Restent 53 failles de Debian sans correctif publié, écrites avec la commande qui le prouve",
         "**À venir** : Jenkins, les manifestes Kubernetes, Prometheus et Grafana pour de vrai, Terraform et Ansible, Argo CD, et la portabilité sur un second cloud",
       ],
     },
