@@ -7,14 +7,14 @@ const fiche: Projet = {
   accroche:
     "Prévoir la courbe de température d'un équipement frigorifique à vingt-quatre heures, pour envoyer le technicien avant la perte et non après.",
   resume:
-    "Le second axe de RivVigie. La plateforme constate la rupture quand le seuil est franchi, c'est-à-dire quand la marchandise se perd déjà : le préavis est de zéro heure. Ce projet le porte à six heures en prévoyant la trajectoire au lieu de classer un état. Trois modèles comparés : la prévision naïve comme référence, un réseau séquentiel entraîné en PyTorch, et un modèle de fondation de séries temporelles utilisé sans entraînement, parce qu'un magasin qui ouvre n'a aucun historique. Un autoencodeur attrape ce qu'un seuil ne verra jamais : un compresseur qui met chaque jour un peu plus longtemps à redescendre en froid.",
+    "Le second axe de RivVigie. La plateforme constate la rupture quand le seuil est franchi, c'est-à-dire quand la marchandise se perd déjà : le préavis est de zéro heure. Ce projet vise à le porter à six heures en prévoyant la trajectoire au lieu de classer un état. Trois modèles comparés : la prévision naïve comme référence, un réseau séquentiel entraîné en PyTorch, et un modèle de fondation de séries temporelles utilisé sans entraînement, parce qu'un magasin qui ouvre n'a aucun historique. Un autoencodeur attrape ce qu'un seuil ne verra jamais : un compresseur qui met chaque jour un peu plus longtemps à redescendre en froid.",
   categorie: "ia-donnees",
   statut: "en-cours",
   annee: "2026",
   cadre: "Projet personnel · second axe de RivVigie",
   couleur: "#7c3aed",
   puce: "Séries temporelles",
-  stack: ["python", "pandas", "numpy", "pytorch", "scikitlearn", "mlflow", "fastapi", "docker"],
+  stack: ["python", "pandas", "numpy", "pytorch", "mlflow", "fastapi", "docker"],
   chiffres: [
     { valeur: 0, suffixe: " h", libelle: "de préavis aujourd'hui : l'alerte et la perte sont simultanées" },
     { valeur: 6, suffixe: " h", libelle: "de préavis visé, assez pour déplacer un technicien" },
@@ -24,7 +24,7 @@ const fiche: Projet = {
   probleme:
     "Un seuil ne prévient de rien : il constate. Et la tentation est de régler le problème en classant, panne ou pas panne, ce qui redonne exactement le projet de détection de faux billets que j'ai déjà fait. Le vrai besoin n'est pas une étiquette, c'est une trajectoire et une date : dans combien d'heures cette courbe croise-t-elle le seuil, et avec quelle incertitude.",
   solution:
-    "Prévoir la courbe des vingt-quatre prochaines heures, avec son intervalle, et lire le préavis dedans. La référence n'est pas une exactitude mais la prévision naïve, qui capture toute la saisonnalité journalière et qu'il faut battre. Le seuil d'alerte se calcule à partir du coût des deux erreurs, dans un rapport de trois cents pour un : cent préavis inutiles coûtent moins cher qu'une seule perte.",
+    "Prévoir la courbe des vingt-quatre prochaines heures, avec son intervalle, et lire le préavis dedans. La référence n'est pas une exactitude mais la prévision naïve, qui capture toute la saisonnalité journalière et qu'il faut battre. Le seuil d'alerte se calcule à partir du coût des deux erreurs, dans un rapport d'environ deux cent soixante pour un : cent préavis inutiles coûtent moins cher qu'une seule perte.",
   sections: [
     {
       titre: "Pourquoi un modèle de fondation, et pas par curiosité",
@@ -39,9 +39,9 @@ const fiche: Projet = {
     {
       titre: "Des données réelles, et leurs défauts sont le sujet",
       texte:
-        "Un jeu de chambre froide commerciale relevé par capteurs connectés, publié sur Mendeley Data, et la charge horaire des compresseurs d'un supermarché danois.",
+        "Aucun jeu public de meubles de supermarché avec de vraies pannes et une licence claire n'a été trouvé. Les mesures viennent donc de la chaîne du froid au sens large : les 53 congélateurs à -80 °C de la Biobanque nationale danoise, jusqu'à dix ans de relevés et 42 pannes datées, versés au domaine public, et une chambre froide de pommes publiée sur Mendeley Data, pour l'équipement jamais vu.",
       points: [
-        "Les auteurs annoncent eux-mêmes des trous de communication, des intervalles allongés par batterie faible et une dérive de capteur en forte humidité",
+        "Les trous sont réels : l'article des congélateurs montre des périodes sans relevé, et un compresseur dont les cycles s'allongent de 2016 à 2019, sans qu'aucune alerte ne parte. La dérive n'a pas à être inventée",
         "Un modèle qui exige une série régulière ne survivra pas au premier magasin : les trous se marquent, ils ne se bouchent pas en silence",
         "Le découpage se fait dans le temps et par équipement, jamais au hasard, et un test automatique vérifie qu'aucune valeur postérieure à la coupure n'entre dans l'entraînement",
       ],
