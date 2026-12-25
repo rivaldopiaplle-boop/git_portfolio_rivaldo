@@ -27,6 +27,18 @@ const fiche: Projet = {
     "Prévoir la courbe des vingt-quatre prochaines heures, avec son intervalle, et lire le préavis dedans. La référence n'est pas une exactitude mais la prévision naïve, qui capture toute la saisonnalité journalière et qu'il faut battre. Le seuil d'alerte se calcule à partir du coût des deux erreurs, dans un rapport d'environ deux cent soixante pour un : cent préavis inutiles coûtent moins cher qu'une seule perte.",
   sections: [
     {
+      titre: "Ce qui est fait, et ce qui ne l'est pas",
+      texte:
+        "Le projet avance par lots. Chaque chiffre ci-dessous est recalculé depuis les fichiers de résultats, et toujours lu à côté de la prévision naïve, demain comme hier à la même heure, sur les mêmes heures.",
+      points: [
+        "**Fait** : les séries réelles. 38 congélateurs de la Biobanque danoise ramenés à l'heure, les trous marqués et jamais bouchés, une empreinte par fichier ; le découpage par équipement, 22 pour apprendre, 8 pour régler, 8 pour le test, et les échelles tirées des seuls congélateurs d'apprentissage",
+        "**Fait** : le futur interdit, et prouvé. Un test brouille tout ce qui suit l'instant de la prévision et vérifie qu'elle ne bouge pas d'un bit ; deux fuites plantées exprès sont bien attrapées",
+        "**Fait** : trois modèles de fondation notés sans entraînement, Chronos-3 tiny et small, et TimesFM 2.5. À une heure, Chronos-3 small fait trois fois moins d'erreur que la naïve ; à vingt-quatre heures, aucun ne fait nettement mieux qu'elle, et TimesFM fait un peu moins bien",
+        "**Fait** : le réseau GRU de 40 681 paramètres, entraîné sur Kaggle et suivi dans MLflow. Il ne bat pas la naïve à vingt-quatre heures : son erreur sur les congélateurs de réglage baissait encore à la dernière passe, il est sous-entraîné. Un second entraînement plus long est en cours, et il ne remplacera le premier que s'il fait mieux",
+        "**À venir** : le préavis rejoué en heures et en euros, le jour où le réseau prend le relais de la fondation, l'autoencodeur des cycles, l'export ONNX, le service et les écrans",
+      ],
+    },
+    {
       titre: "Pourquoi un modèle de fondation, et pas par curiosité",
       texte:
         "Un réseau entraîné demande des mois de mesures par équipement. Un magasin qui ouvre, un équipement remplacé, et il n'a rien à dire.",
@@ -57,10 +69,8 @@ const fiche: Projet = {
   ],
   feuilleDeRoute: [
     { titre: "Le préavis utile, et pourquoi six heures", detail: "En dessous on ne déplace personne, au-delà la prévision d'un meuble froid ne vaut plus grand-chose.", etat: "en-cours" },
-    { titre: "Des séries réelles, trous compris", detail: "Rééchantillonner, marquer les trous, voir la saisonnalité journalière, versionner le jeu.", etat: "prevu" },
-    { titre: "Interdire au futur d'entrer dans le passé", detail: "Découpage temporel, normalisation sur le passé seulement, et la prévision naïve comme référence.", etat: "prevu" },
-    { titre: "Le réseau séquentiel en PyTorch", detail: "Fenêtres glissantes, vingt-quatre pas en sortie, et des quantiles plutôt qu'une valeur unique.", etat: "prevu" },
-    { titre: "Un modèle de fondation en zéro-coup", detail: "Mesurer à partir de combien de semaines le réseau entraîné prend le relais.", etat: "prevu" },
+    { titre: "Le réseau séquentiel en PyTorch", detail: "Fenêtres glissantes, vingt-quatre pas en sortie, et des quantiles plutôt qu'une valeur unique.", etat: "en-cours" },
+    { titre: "Un modèle de fondation en zéro-coup", detail: "Mesurer à partir de combien de semaines le réseau entraîné prend le relais.", etat: "en-cours" },
     { titre: "L'autoencodeur, pour ce qu'un seuil ne voit pas", detail: "Apprendre le cycle normal de dégivrage, signaler ce qu'il reconstruit mal.", etat: "prevu" },
     { titre: "Le préavis, mesuré en heures", detail: "Rejouer l'historique et compter les heures gagnées avant le franchissement réel.", etat: "prevu" },
     { titre: "La prévision devient un service", detail: "Une adresse, une courbe, son intervalle, et la naïve en secours quand le modèle est absent.", etat: "prevu" },
