@@ -4,7 +4,7 @@
  * versions, ordinateur et téléphone.
  */
 export function TexteGras({ texte }: { texte: string }) {
-  const morceaux = texte.split(/\*\*(.+?)\*\*/g);
+  const morceaux = groupesInsecables(texte).split(/\*\*(.+?)\*\*/g);
   return (
     <span>
       {morceaux.map((m, i) =>
@@ -19,6 +19,13 @@ export function TexteGras({ texte }: { texte: string }) {
     </span>
   );
 }
+
+/**
+ * Un nombre écrit à la française, comme 605 152, ne doit pas se couper en fin de
+ * ligne : l'espace entre ses groupes de trois chiffres devient une espace fine
+ * insécable.
+ */
+export const groupesInsecables = (texte: string) => texte.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u202f");
 
 /** Le même texte sans les signes, pour un titre déjà en gras. */
 export const sansGras = (texte: string) => texte.replaceAll("**", "");

@@ -14,11 +14,11 @@ const fiche: Projet = {
   cadre: "Projet personnel · second axe de RivVigie",
   couleur: "#7c3aed",
   puce: "Séries temporelles",
-  stack: ["python", "pandas", "numpy", "pytorch", "mlflow", "fastapi", "docker"],
+  stack: ["python", "pandas", "numpy", "pytorch", "mlflow", "onnx", "fastapi", "docker"],
   chiffres: [
     { valeur: 0, suffixe: " h", libelle: "de préavis aujourd'hui : l'alerte et la perte sont simultanées" },
     { valeur: 6, suffixe: " h", libelle: "de préavis visé, assez pour déplacer un technicien" },
-    { valeur: 3, libelle: "familles d'apprentissage prévues sur un seul domaine" },
+    { valeur: 0.76, libelle: "fois le compte en euros d'aujourd'hui avec le réseau, rejoué sur le test, pour un préavis médian de 2 h seulement" },
     { valeur: 260, libelle: "fois plus cher, environ, qu'une visite pour rien : un épisode subi (21 000 euros contre 80)" },
   ],
   probleme:
@@ -36,7 +36,12 @@ const fiche: Projet = {
         "**Fait** : trois modèles de fondation notés sans entraînement, Chronos-3 tiny et small, et TimesFM 2.5. À une heure, Chronos-3 small fait trois fois moins d'erreur que la naïve ; à vingt-quatre heures, aucun ne fait nettement mieux qu'elle, et TimesFM fait un peu moins bien",
         "**Fait** : le réseau GRU de 40 681 paramètres, entraîné sur Kaggle et suivi dans MLflow. Le premier entraînement s'arrêtait trop tôt ; le second, plus long, bat la naïve à une et six heures, mais pas encore à vingt-quatre heures, où il perd sur trois congélateurs sur huit",
         "**Fait** : la garde du modèle. Un nouveau réseau n'entre en service que s'il fait mieux que l'ancien sur les congélateurs de réglage ; le second l'a passée, et une version abîmée exprès a bien été refusée",
-        "**À venir** : le préavis rejoué en heures et en euros, le jour où le réseau prend le relais de la fondation, l'autoencodeur des cycles, l'export ONNX, le service et les écrans",
+        "**Fait** : le préavis rejoué heure par heure, sur 605 152 heures des congélateurs du test. Le réseau ramène le compte à 2,72 millions d'euros contre 3,57 aujourd'hui, soit 0,76 fois ; mais son préavis médian n'est que de 2 heures, loin des 6 visées, et 108 franchissements sur 170 restent subis. Lu depuis la dernière visite plutôt que la première, le gain tombe à 0,87",
+        "**Fait** : le jour du relais. Sur 1 à 56 jours d'historique, le réseau entraîné ne passe jamais durablement devant Chronos-3 tiny : la fondation n'est pas qu'une solution du premier jour",
+        "**Fait** : l'autoencodeur des cycles du compresseur, 4 744 paramètres, appris sur 400 000 cycles normaux et appliqué aux 5,7 millions relevés. Il voit venir 3 appels au technicien sur 8, jusqu'à 28 jours avant ; le simple suivi de la durée des cycles en voit 2, et le hasard 0,77. C'est une indication, pas une preuve",
+        "**Fait** : l'export ONNX. Le réseau et l'autoencodeur rendent les mêmes valeurs que PyTorch, sous la borne fixée avant la mesure. Chronos-3 tiny la manque : il reste calculé hors ligne, et la borne n'a pas été relâchée pour le faire passer",
+        "**Fait** : les huit écrans, construits et relus par une sonde au bureau et au téléphone, en local pour l'instant. Les calculs rejoués une seconde fois redonnent les mêmes valeurs, au bit près",
+        "**En cours** : le service de prévision, FastAPI et onnxruntime, avec la naïve en secours quand un modèle manque, puis la mise en ligne des écrans pour les manipuler depuis ce portfolio",
       ],
     },
     {
@@ -45,14 +50,14 @@ const fiche: Projet = {
         "Un réseau entraîné demande des mois de mesures par équipement. Un magasin qui ouvre, un équipement remplacé, et il n'a rien à dire.",
       points: [
         "Un modèle de fondation de séries temporelles prévoit **dès la première journée de données**, sans entraînement : c'est la réponse au premier jour, pas une démonstration",
-        "Le réseau entraîné prend le relais quand l'historique existe, et le projet mesure à partir de combien de semaines",
+        "On attendait que le réseau entraîné prenne le relais quand l'historique existe. Mesuré de 1 à 56 jours, il ne le prend jamais durablement : la fondation reste devant à une et six heures",
         "Les comparaisons publiques de 2026 ne désignent aucun gagnant : le classement change avec l'horizon, la métrique et le jeu. C'est notre mesure qui tranchera, pas un palmarès",
       ],
     },
     {
       titre: "Des données réelles, et leurs défauts sont le sujet",
       texte:
-        "Aucun jeu public de meubles de supermarché avec de vraies pannes et une licence claire n'a été trouvé. Les mesures viennent donc de la chaîne du froid au sens large : les 53 congélateurs à -80 °C de la Biobanque nationale danoise, jusqu'à dix ans de relevés et 42 pannes datées, versés au domaine public, et une chambre froide de pommes publiée sur Mendeley Data, pour l'équipement jamais vu.",
+        "Aucun jeu public de meubles de supermarché avec de vraies pannes et une licence claire n'a été trouvé. Les mesures viennent donc de la chaîne du froid au sens large : les 53 congélateurs à -80 °C de la Biobanque nationale danoise, jusqu'à dix ans de relevés et 42 pannes datées, versés au domaine public. Une chambre froide de pommes, publiée sur Mendeley Data, servira plus tard à juger un équipement jamais vu ; elle n'entre encore dans aucun chiffre.",
       points: [
         "Les trous sont réels : l'article des congélateurs montre des périodes sans relevé, et un compresseur dont les cycles s'allongent de 2016 à 2019, sans qu'aucune alerte ne parte. La dérive n'a pas à être inventée",
         "Un modèle qui exige une série régulière ne survivra pas au premier magasin : les trous se marquent, ils ne se bouchent pas en silence",
@@ -69,12 +74,8 @@ const fiche: Projet = {
     },
   ],
   feuilleDeRoute: [
-    { titre: "Le préavis utile, et pourquoi six heures", detail: "En dessous on ne déplace personne, au-delà la prévision d'un meuble froid ne vaut plus grand-chose.", etat: "en-cours" },
-    { titre: "Le réseau séquentiel en PyTorch", detail: "Fenêtres glissantes, vingt-quatre pas en sortie, et des quantiles plutôt qu'une valeur unique.", etat: "en-cours" },
-    { titre: "Un modèle de fondation en zéro-coup", detail: "Mesurer à partir de combien de semaines le réseau entraîné prend le relais.", etat: "en-cours" },
-    { titre: "L'autoencodeur, pour ce qu'un seuil ne voit pas", detail: "Apprendre le cycle normal de dégivrage, signaler ce qu'il reconstruit mal.", etat: "prevu" },
-    { titre: "Le préavis, mesuré en heures", detail: "Rejouer l'historique et compter les heures gagnées avant le franchissement réel.", etat: "prevu" },
-    { titre: "La prévision devient un service", detail: "Une adresse, une courbe, son intervalle, et la naïve en secours quand le modèle est absent.", etat: "prevu" },
+    { titre: "La prévision devient un service", detail: "Une adresse, une courbe, son intervalle, et la naïve en secours quand le modèle est absent.", etat: "en-cours" },
+    { titre: "Les écrans, à manipuler en ligne", detail: "Le tableau de bord, le préavis rejoué et les cycles, ouverts depuis ce portfolio et branchés sur le service.", etat: "prevu" },
     { titre: "La dérive, et la chaîne qui refuse", detail: "Un été chaud décale toutes les températures ; un modèle moins bon que le précédent ne passe pas.", etat: "prevu" },
   ],
   lecons: [
