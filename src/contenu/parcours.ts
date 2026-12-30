@@ -23,7 +23,7 @@ export const FORMATION: ElementParcours[] = [
     projets: ["donvie", "hopital-java", "robot-guitariste", "robot-ros2"],
   },
   {
-    periode: "2023-2024",
+    periode: "2021-2024",
     titre: "Licence en sciences de l'ingénieur, option mécatronique",
     lieu: "École nationale supérieure polytechnique de Yaoundé (ENSPY), Cameroun",
     mention: "Très bien · MGP 3,41 / 4",
