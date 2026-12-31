@@ -40,8 +40,9 @@ const fiche: Projet = {
         "**Fait** : le jour du relais. Sur 1 à 56 jours d'historique, le réseau entraîné ne passe jamais durablement devant Chronos-3 tiny : la fondation n'est pas qu'une solution du premier jour",
         "**Fait** : l'autoencodeur des cycles du compresseur, 4 744 paramètres, appris sur 400 000 cycles normaux et appliqué aux 5,7 millions relevés. Il voit venir 3 appels au technicien sur 8, jusqu'à 28 jours avant ; le simple suivi de la durée des cycles en voit 2, et le hasard 0,77. C'est une indication, pas une preuve",
         "**Fait** : l'export ONNX. Le réseau et l'autoencodeur rendent les mêmes valeurs que PyTorch, sous la borne fixée avant la mesure. Chronos-3 tiny la manque : il reste calculé hors ligne, et la borne n'a pas été relâchée pour le faire passer",
-        "**Fait** : les huit écrans, construits et relus par une sonde au bureau et au téléphone, en local pour l'instant. Les calculs rejoués une seconde fois redonnent les mêmes valeurs, au bit près",
-        "**En cours** : le service de prévision, FastAPI et onnxruntime, avec la naïve en secours quand un modèle manque, puis la mise en ligne des écrans pour les manipuler depuis ce portfolio",
+        "**Fait** : les neuf écrans, en local pour l'instant, relus par une sonde au bureau et au téléphone. Le réseau et l'autoencodeur s'y calculent dans le navigateur et rendent les mêmes valeurs que Python, sous la borne fixée avant la mesure ; un fichier déposé par le visiteur est lu sans quitter son appareil. Les calculs rejoués une seconde fois redonnent les mêmes valeurs, au bit près",
+        "**Fait** : le service de prévision, en local, FastAPI et onnxruntime dans Docker. Aux limites d'un hébergement gratuit, il répond à 20 appels sur 20 en moins d'une seconde ; quand un modèle manque ou ne tient pas sa parité, il sert la naïve et dit pourquoi",
+        "**À venir** : la mise en ligne des écrans et du service, pour les manipuler depuis ce portfolio",
       ],
     },
     {
@@ -74,8 +75,7 @@ const fiche: Projet = {
     },
   ],
   feuilleDeRoute: [
-    { titre: "La prévision devient un service", detail: "Une adresse, une courbe, son intervalle, et la naïve en secours quand le modèle est absent.", etat: "en-cours" },
-    { titre: "Les écrans, à manipuler en ligne", detail: "Le tableau de bord, le préavis rejoué et les cycles, ouverts depuis ce portfolio et branchés sur le service.", etat: "prevu" },
+    { titre: "Les écrans, à manipuler en ligne", detail: "Le tableau de bord, le préavis rejoué et les cycles, ouverts depuis ce portfolio et branchés sur le service, par un script qui se rejoue.", etat: "en-cours" },
     { titre: "La dérive, et la chaîne qui refuse", detail: "Un été chaud décale toutes les températures ; un modèle moins bon que le précédent ne passe pas.", etat: "prevu" },
   ],
   lecons: [
